@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
@@ -54,6 +55,15 @@ public class CarSceneView extends AnimView {
     private Bitmap carImg;
     private boolean carImgTried = false;
     private final RectF carDst = new RectF();
+    // bánh xe quay: ảnh đĩa bánh (đã "trải phẳng" từ ảnh xe) vẽ lại lên đúng elip bánh trong ảnh
+    private Bitmap wheelImg;
+    private static final float WR = 64;
+    private final Matrix wm = new Matrix();
+    private float wheelAng = 0;
+    private long wheelLast = 0;
+    // tâm + hai nửa đường kính liên hợp (toạ độ ảnh car_i10.png): {cx, cy, ex.x, ex.y, ey.x, ey.y}
+    private static final float[] WHEEL_FRONT = {381.9f, 260.4f, 34.45f, -10.51f, 3.5f, 49.05f};
+    private static final float[] WHEEL_REAR = {615.5f, 244.1f, 15.18f, -2.34f, 2.04f, 36.79f};
 
     private long lastFrame = 0;
     private float worldT = 0; // thời gian "đường chạy", tăng theo tốc độ
@@ -422,6 +432,20 @@ public class CarSceneView extends AnimView {
             carDst.set(W / 2 - w / 2, 300 - h, W / 2 + w / 2, 300);
             bp.setAlpha(255);
             c.drawBitmap(carImg, null, carDst, bp);
+            if (wheelImg != null) {
+                long tn = SystemClock.uptimeMillis();
+                if (speedKmh > 1) {
+                    float dt = wheelLast == 0 ? 0 : Math.min(0.1f, (tn - wheelLast) / 1000f);
+                    wheelAng = (wheelAng - dt * Math.min(540f, speedKmh * 8f)) % 360f; // quay ngược chiều kim đồng hồ = xe tiến
+                    wheelLast = tn;
+                } else wheelLast = 0;
+                c.save();
+                c.translate(carDst.left, carDst.top);
+                c.scale(w / carImg.getWidth(), w / carImg.getWidth());
+                spinWheel(c, WHEEL_FRONT);
+                spinWheel(c, WHEEL_REAR);
+                c.restore();
+            }
             if (isLow(0) || isLow(1) || isLow(2)) {
                 p.setColor(blink ? 0x80FF4D57 : 0x33FF4D57);
                 // vị trí bánh theo ảnh: trước trái (gần) ~60% ngang, sau trái (gần) ~96%, trước phải (xa) ~10%
@@ -453,7 +477,8 @@ public class CarSceneView extends AnimView {
             tp.setFakeBoldText(false); tp.setTextAlign(Paint.Align.LEFT);
         }
         c.restore();
-        if (anyLow()) next(500); // chỉ nhấp nháy khi có lốp non; bình thường đứng yên
+        if (speedKmh > 1 && wheelImg != null) next(33); // xe chạy: bánh quay
+        else if (anyLow()) next(500); // chỉ nhấp nháy khi có lốp non; bình thường đứng yên
     }
 
     private void loadCarImg() {
@@ -464,6 +489,21 @@ public class CarSceneView extends AnimView {
             carImg = BitmapFactory.decodeStream(in);
             in.close();
         } catch (Exception ignored) { carImg = null; }
+        try {
+            java.io.InputStream in = getContext().getAssets().open("wheel_i10.png");
+            wheelImg = BitmapFactory.decodeStream(in);
+            in.close();
+        } catch (Exception ignored) { wheelImg = null; }
+    }
+
+    private void spinWheel(Canvas c, float[] w) {
+        wm.setValues(new float[]{w[2] / WR, w[4] / WR, w[0], w[3] / WR, w[5] / WR, w[1], 0, 0, 1});
+        c.save();
+        c.concat(wm);
+        c.rotate(wheelAng);
+        bp.setAlpha(255);
+        c.drawBitmap(wheelImg, -WR, -WR, bp);
+        c.restore();
     }
 
     /** Hình vẽ dự phòng khi chưa có ảnh xe thật. */
