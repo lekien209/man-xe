@@ -422,10 +422,12 @@ public class CarSceneView extends AnimView {
             carDst.set(W / 2 - w / 2, 300 - h, W / 2 + w / 2, 300);
             bp.setAlpha(255);
             c.drawBitmap(carImg, null, carDst, bp);
-            if (isLow(0) || isLow(2)) {
+            if (isLow(0) || isLow(1) || isLow(2)) {
                 p.setColor(blink ? 0x80FF4D57 : 0x33FF4D57);
-                if (isLow(0)) { r.set(carDst.left + w * 0.12f, 300 - h * 0.34f, carDst.left + w * 0.34f, 306); c.drawOval(r, p); }
-                if (isLow(2)) { r.set(carDst.left + w * 0.66f, 300 - h * 0.34f, carDst.left + w * 0.88f, 304); c.drawOval(r, p); }
+                // vị trí bánh theo ảnh: trước trái (gần) ~60% ngang, sau trái (gần) ~96%, trước phải (xa) ~10%
+                if (isLow(0)) { r.set(carDst.left + w * 0.50f, 300 - h * 0.42f, carDst.left + w * 0.72f, 306); c.drawOval(r, p); }
+                if (isLow(2)) { r.set(carDst.left + w * 0.87f, 300 - h * 0.36f, carDst.left + w * 1.0f, 304); c.drawOval(r, p); }
+                if (isLow(1)) { r.set(carDst.left + w * 0.02f, 300 - h * 0.18f, carDst.left + w * 0.19f, 303); c.drawOval(r, p); }
             }
         } else {
             drawVectorCar3q(c, blink);
