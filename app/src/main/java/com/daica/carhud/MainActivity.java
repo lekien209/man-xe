@@ -112,7 +112,12 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
     private boolean osmBlocked = false;
     private ToneGenerator tone;
     private boolean isResumed = false;
-    private int demoTpms = 0;
+    private int demoTpms = 0, demoSpeed = 0;
+    private final Runnable demoSpeedTick = new Runnable() { public void run() {
+        if (demoSpeed <= 0) return;
+        scene.setSpeed(demoSpeed, false); gauge.setSpeed(demoSpeed);
+        h.postDelayed(this, 1000);
+    } };
     private boolean btSourceDone = false; // đã chuyển nguồn nhạc Bluetooth trong chuyến này
     private boolean switching = false;
     private final boolean[] wasLow = new boolean[4];
@@ -123,6 +128,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         super.onCreate(b);
         prefs = getSharedPreferences("carhud", 0);
         demoTpms = getIntent().getIntExtra("demoTpms", 0); // chỉ dùng để chụp ảnh thử giao diện
+        demoSpeed = getIntent().getIntExtra("demoSpeed", 0); // chỉ dùng để quay video thử (km/h giả)
         Net.installTrust(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
 
@@ -282,6 +288,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         refreshAll();
         checkOsmDns();
         checkUpdateQuiet();
+        if (demoSpeed > 0) { h.removeCallbacks(demoSpeedTick); h.postDelayed(demoSpeedTick, 1500); }
         if (demoTpms > 0) {
             applyDemoTpms();
             h.postDelayed(new Runnable() { public void run() { applyDemoTpms(); } }, 3000);

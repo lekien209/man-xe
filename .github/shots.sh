@@ -32,5 +32,12 @@ adb shell am force-stop com.daica.carhud
 adb shell am start -n com.daica.carhud/.MainActivity --ei demoTpms 1 --ei demoTheme 2
 sleep 14
 adb exec-out screencap -p > /tmp/shots/5_dem.png
+for th in 1 2; do
+  adb shell am force-stop com.daica.carhud
+  adb shell am start -n com.daica.carhud/.MainActivity --ei demoTpms 1 --ei demoSpeed 40 --ei demoTheme $th
+  sleep 14
+  adb shell screenrecord --time-limit 8 --bit-rate 6000000 /sdcard/v$th.mp4 || true
+  adb pull /sdcard/v$th.mp4 /tmp/shots/6_video$th.mp4 || true
+done
 adb logcat -d | grep -iE "carhud|AndroidRuntime|WindowManager.*BadToken" | tail -60 > /tmp/shots/log.txt || true
 true
