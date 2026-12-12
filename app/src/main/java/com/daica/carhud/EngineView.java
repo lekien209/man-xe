@@ -38,7 +38,7 @@ public class EngineView extends AnimView {
     private static final double[] FIRE = {0, 3 * Math.PI, Math.PI, 2 * Math.PI}; // xi-lanh 1,2,3,4 nổ ở góc này
 
     // camera
-    private float cosY, sinY, cosP, sinP, sc = 50, cx = W / 2 + 2, cy = 196;
+    private float cosY, sinY, cosP, sinP, sc = 62, cx = W / 2 - 8, cy = 186;
     private final float[] q = new float[3], q2 = new float[3];
 
     // gradient thân trụ dựng sẵn (toạ độ -1..1), chỉ đổi ma trận khi vẽ
@@ -103,7 +103,7 @@ public class EngineView extends AnimView {
 
         // bóng sàn
         pr(0, -0.45f, 0, q);
-        c.save(); c.translate(q[0], q[1]); c.scale(130, 22);
+        c.save(); c.translate(q[0], q[1]); c.scale(160, 26);
         gp.setShader(new RadialGradient(0, 0, 1, new int[]{night ? 0x59000000 : 0x1F000000, 0}, null, Shader.TileMode.CLAMP));
         c.drawCircle(0, 0, 1, gp);
         c.restore();
