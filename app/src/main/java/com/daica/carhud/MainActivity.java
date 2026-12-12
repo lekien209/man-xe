@@ -87,6 +87,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
     private WeatherView weather;
     private FlipClockView clock;
     private MusicView music;
+    private EngineView engine;
 
     private TpmsManager tpms;
     private MusicController mc;
@@ -115,7 +116,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
     private int demoTpms = 0, demoSpeed = 0;
     private final Runnable demoSpeedTick = new Runnable() { public void run() {
         if (demoSpeed <= 0) return;
-        scene.setSpeed(demoSpeed, false); gauge.setSpeed(demoSpeed);
+        scene.setSpeed(demoSpeed, false); gauge.setSpeed(demoSpeed); engine.setSpeed(demoSpeed);
         mc.forceActive = true;
         h.postDelayed(this, 1000);
     } };
@@ -220,6 +221,13 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         root.add(clock, 694, 186, 1012, 312, 16);
         music = new MusicView(this, null);
         root.add(music, 694, 322, 1012, 588, 16);
+        engine = new EngineView(this, null);
+        root.add(engine, 694, 322, 1012, 588, 16);
+        applyRightTile();
+        // chạm ô động cơ để sang ô nhạc (đổi lại trong Cài đặt)
+        if (android.os.Build.VERSION.SDK_INT >= 26) engine.setDefaultFocusHighlightEnabled(false);
+        engine.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            prefs.edit().putInt("rightTile", 1).apply(); applyRightTile(); } });
 
         scene.threshold = prefs.getFloat("threshold", 2.0f);
         scene.ideal = prefs.getFloat("ideal", 2.4f);
@@ -256,6 +264,14 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
             public void onVolume(boolean up) { mc.changeVolume(up); }
             public void onOpenBt() { btSourceDone = false; switchBtSource(true); }
         };
+    }
+
+    /** Ô góc phải: 0 = động cơ 3D, 1 = nhạc. */
+    private void applyRightTile() {
+        boolean eng = prefs.getInt("rightTile", 0) == 0;
+        engine.setVisibility(eng ? View.VISIBLE : View.GONE);
+        music.setVisibility(eng ? View.GONE : View.VISIBLE);
+        if (eng) engine.invalidate(); else music.invalidate();
     }
 
     private void applyTiles() {
@@ -386,7 +402,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
             if (SystemClock.elapsedRealtime() - lastFix > 4000 && speed > 0) {
                 speed = 0;
                 scene.setSpeed(0, true);
-                gauge.setSpeed(0);
+                gauge.setSpeed(0); engine.setSpeed(0);
             }
             maybeWeather();
             if (!tpms.connected && n % 6 == 0) tpms.connect(); // đầu thu cắm sẵn lúc khởi động có khi chưa nhận ngay
@@ -486,7 +502,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
             if (l.hasBearing() && speed > 4) bearing = l.getBearing();
             boolean braking = speed < 3 || now < brakeUntil;
             scene.setSpeed(speed, braking);
-            gauge.setSpeed(speed);
+            gauge.setSpeed(speed); engine.setSpeed(speed);
         }
         if (following) centerMap(false); // nhảy theo bước 1 giây, không trượt liên tục
         map.invalidate();
@@ -1218,6 +1234,13 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
 
         // ---- Nhạc Bluetooth ----
         LinearLayout c3 = card(right, "🎵", "Nhạc Bluetooth");
+        LinearLayout rt = new LinearLayout(this);
+        rt.setGravity(Gravity.CENTER_VERTICAL);
+        rt.addView(txt("Ô góc phải", 16, Theme.text(), false), new LinearLayout.LayoutParams(0, -2, 1));
+        rt.addView(seg(new String[]{"Động cơ", "Nhạc"}, prefs.getInt("rightTile", 0), new Pick() { public void on(int i) {
+            prefs.edit().putInt("rightTile", i).apply(); applyRightTile(); buildSettings(); } }), new LinearLayout.LayoutParams(dp(170), -2));
+        c3.addView(rt);
+        space(c3, 10);
         toggleRow(c3, "Tự chuyển nguồn nhạc khi nổ máy", prefs.getBoolean("autoBt", true), new Pick() { public void on(int i) {
             prefs.edit().putBoolean("autoBt", i == 1).apply(); buildSettings(); } });
         space(c3, 6);
