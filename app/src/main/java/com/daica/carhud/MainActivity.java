@@ -112,6 +112,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
     private boolean osmBlocked = false;
     private ToneGenerator tone;
     private boolean isResumed = false;
+    private int demoTpms = 0;
     private boolean btSourceDone = false; // đã chuyển nguồn nhạc Bluetooth trong chuyến này
     private boolean switching = false;
     private final boolean[] wasLow = new boolean[4];
@@ -121,6 +122,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = getSharedPreferences("carhud", 0);
+        demoTpms = getIntent().getIntExtra("demoTpms", 0); // chỉ dùng để chụp ảnh thử giao diện
         Net.installTrust(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
 
@@ -277,6 +279,10 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         refreshAll();
         checkOsmDns();
         checkUpdateQuiet();
+        if (demoTpms > 0) {
+            applyDemoTpms();
+            h.postDelayed(new Runnable() { public void run() { applyDemoTpms(); } }, 3000);
+        }
         h.removeCallbacks(ticker);
         h.post(ticker);
     }
@@ -1270,6 +1276,17 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
 
     private void msg(final AlertDialog d, final String s) {
         h.post(new Runnable() { public void run() { if (d.isShowing()) d.setMessage(s); } });
+    }
+
+    /** Số liệu giả để xem thử giao diện lốp (chạy app với --ei demoTpms 1 hoặc 2). */
+    private void applyDemoTpms() {
+        float[] bar = demoTpms == 2 ? new float[]{1.68f, 2.28f, 2.39f, 2.37f} : new float[]{2.28f, 2.28f, 2.39f, 2.37f};
+        int[] temp = {41, 43, 43, 39};
+        for (int i = 0; i < 4; i++) {
+            CarSceneView.Tire t = scene.tires[i];
+            t.bar = bar[i]; t.temp = temp[i]; t.lowBatt = false; t.noSignal = false; t.leak = false;
+        }
+        scene.invalidate();
     }
 
     private void setIdeal(float v) {
