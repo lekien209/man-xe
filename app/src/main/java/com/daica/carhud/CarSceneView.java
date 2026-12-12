@@ -461,8 +461,8 @@ public class CarSceneView extends AnimView {
         // số từng lốp: TT dưới-trái, TP trên-trái, ST dưới-phải, SP trên-giữa
         tireLabel(c, 0, 10, 322, blink);
         tireLabel(c, 1, 10, 90, blink);
-        tireLabel(c, 2, 198, 322, blink);
-        tireLabel(c, 3, 198, 90, blink);
+        tireLabel(c, 2, 192, 322, blink);
+        tireLabel(c, 3, 192, 90, blink);
 
         String banner = null;
         for (int i = 0; i < 4 && banner == null; i++)
@@ -565,20 +565,21 @@ public class CarSceneView extends AnimView {
 
         // hình xe nhìn từ trên, đầu xe hướng lên; i: 0 trước-trái, 1 trước-phải, 2 sau-trái, 3 sau-phải
         p.setStyle(Paint.Style.FILL);
-        p.setColor(Theme.panel2()); r.set(x + 4, y + 4, x + 14, y + 40); c.drawRoundRect(r, 4, 4, p);
+        p.setColor(Theme.alpha(Theme.sub(), 0.4f)); r.set(x + 5, y + 2, x + 18, y + 44); c.drawRoundRect(r, 5, 5, p);
+        p.setColor(Theme.alpha(Theme.sub(), 0.25f)); r.set(x + 7.5f, y + 12, x + 15.5f, y + 22); c.drawRoundRect(r, 2, 2, p); // kính lái
         for (int k = 0; k < 4; k++) {
             boolean right = (k & 1) == 1, rear = k >= 2;
-            float wx = right ? x + 13 : x + 1, wy = rear ? y + 25 : y + 7;
-            p.setColor(k == i ? hi : Theme.sub());
-            r.set(wx, wy, wx + 4, wy + 9); c.drawRoundRect(r, 1.5f, 1.5f, p);
+            float wx = right ? x + 17.5f : x, wy = rear ? y + 28 : y + 6;
+            p.setColor(k == i ? hi : Theme.alpha(Theme.sub(), 0.75f));
+            r.set(wx, wy, wx + 5.5f, wy + 12); c.drawRoundRect(r, 2, 2, p);
         }
 
         // thanh pin dọc: đầy = ổn, ngắn + đỏ = pin yếu
         float bh = t.lowBatt ? 10 : 30;
-        p.setColor(Theme.panel2()); r.set(x + 22, y + 6, x + 26, y + 36); c.drawRoundRect(r, 2, 2, p);
-        p.setColor(t.lowBatt ? Theme.RED : Theme.ACCENT); r.set(x + 22, y + 36 - bh, x + 26, y + 36); c.drawRoundRect(r, 2, 2, p);
+        p.setColor(Theme.panel2()); r.set(x + 29, y + 6, x + 33, y + 36); c.drawRoundRect(r, 2, 2, p);
+        p.setColor(t.lowBatt ? Theme.RED : Theme.ACCENT); r.set(x + 29, y + 36 - bh, x + 33, y + 36); c.drawRoundRect(r, 2, 2, p);
 
-        float tx = x + 34;
+        float tx = x + 41;
         tp.setTextAlign(Paint.Align.LEFT);
         tp.setFakeBoldText(false); tp.setTextSize(14); tp.setColor(Theme.sub());
         String tt = t.noSignal ? "mất sóng" : (t.temp == Integer.MIN_VALUE ? "--°C" : t.temp + "°C");
