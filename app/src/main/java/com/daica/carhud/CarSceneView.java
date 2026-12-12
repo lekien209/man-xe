@@ -2,6 +2,7 @@ package com.daica.carhud;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -48,6 +49,11 @@ public class CarSceneView extends AnimView {
     private final Bitmap[] spr = new Bitmap[3];
     private int sprDay = -1;
     private final Paint bp = new Paint(Paint.FILTER_BITMAP_FLAG);
+
+    // ảnh xe thật (render i10 2020, nền trong suốt, đầu xe quay sang trái): app/src/main/assets/car_i10.png
+    private Bitmap carImg;
+    private boolean carImgTried = false;
+    private final RectF carDst = new RectF();
 
     private long lastFrame = 0;
     private float worldT = 0; // thời gian "đường chạy", tăng theo tốc độ
@@ -403,26 +409,27 @@ public class CarSceneView extends AnimView {
         header(c, 12, "Áp suất tối thiểu", threshold, false);
         header(c, W - 12, "Áp suất lý tưởng", ideal, true);
 
-        // xe
+        // xe: ảnh thật nếu có file car_i10.png, không thì hình vẽ dự phòng
+        loadCarImg();
         c.save();
         c.translate(0, 6);
-        p.setColor(Theme.day ? 0x22000000 : 0x73000000); r.set(56, 288, 280, 314); c.drawOval(r, p);
-        p.setColor(0xFF0B0D10); r.set(87, 250, 113, 290); c.drawOval(r, p); r.set(213, 245, 235, 279); c.drawOval(r, p);
-        p.setColor(Theme.b1); c.drawPath(pBody, p);
-        p.setColor(Theme.b2); c.drawPath(pLower, p);
-        p.setColor(Theme.b3); c.drawPath(pRoofHl, p);
-        p.setColor(0xFF11151B); c.drawPath(pWin1, p); c.drawPath(pWin2, p);
-        p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
-        p.setStrokeWidth(1.6f); p.setColor(Theme.alpha(Theme.b2, 0.9f)); c.drawLine(200, 216, 200, 268, p);
-        p.setStrokeWidth(3f); c.drawLine(176, 232, 192, 232, p);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(Theme.b2); c.drawPath(pMirror, p);
-        p.setColor(0xFFEAEEF3); c.drawPath(pHead, p);
-        p.setColor(0xFF2A2E34); c.drawPath(pGrille, p);
-        p.setColor(braking ? 0xFFFF3340 : 0xFFC8323A); c.drawPath(pTail, p);
-        // bánh gần: trước (0) và sau (2)
-        wheel(c, 106, 272, 24, 29, isLow(0), blink);
-        wheel(c, 236, 268, 22, 27, isLow(2), blink);
+        p.setColor(Theme.day ? 0x22000000 : 0x73000000); r.set(46, 286, 290, 316); c.drawOval(r, p);
+        if (carImg != null) {
+            float bw = 264, bh = 150;
+            float k = Math.min(bw / carImg.getWidth(), bh / carImg.getHeight());
+            float w = carImg.getWidth() * k, h = carImg.getHeight() * k;
+            carDst.set(W / 2 - w / 2, 300 - h, W / 2 + w / 2, 300);
+            bp.setAlpha(255);
+            c.drawBitmap(carImg, null, carDst, bp);
+            if (isLow(0) || isLow(2)) {
+                p.setColor(blink ? 0x80FF4D57 : 0x33FF4D57);
+                if (isLow(0)) { r.set(carDst.left + w * 0.12f, 300 - h * 0.34f, carDst.left + w * 0.34f, 306); c.drawOval(r, p); }
+                if (isLow(2)) { r.set(carDst.left + w * 0.66f, 300 - h * 0.34f, carDst.left + w * 0.88f, 304); c.drawOval(r, p); }
+            }
+        } else {
+            drawVectorCar3q(c, blink);
+        }
         c.restore();
 
         // số từng lốp: TT dưới-trái, TP trên-trái, ST dưới-phải, SP trên-giữa
@@ -444,7 +451,36 @@ public class CarSceneView extends AnimView {
             tp.setFakeBoldText(false); tp.setTextAlign(Paint.Align.LEFT);
         }
         c.restore();
-        next(250);
+        if (anyLow()) next(500); // chỉ nhấp nháy khi có lốp non; bình thường đứng yên
+    }
+
+    private void loadCarImg() {
+        if (carImgTried) return;
+        carImgTried = true;
+        try {
+            java.io.InputStream in = getContext().getAssets().open("car_i10.png");
+            carImg = BitmapFactory.decodeStream(in);
+            in.close();
+        } catch (Exception ignored) { carImg = null; }
+    }
+
+    /** Hình vẽ dự phòng khi chưa có ảnh xe thật. */
+    private void drawVectorCar3q(Canvas c, boolean blink) {
+        p.setColor(0xFF0B0D10); r.set(87, 250, 113, 290); c.drawOval(r, p); r.set(213, 245, 235, 279); c.drawOval(r, p);
+        p.setColor(Theme.b1); c.drawPath(pBody, p);
+        p.setColor(Theme.b2); c.drawPath(pLower, p);
+        p.setColor(Theme.b3); c.drawPath(pRoofHl, p);
+        p.setColor(0xFF11151B); c.drawPath(pWin1, p); c.drawPath(pWin2, p);
+        p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeWidth(1.6f); p.setColor(Theme.alpha(Theme.b2, 0.9f)); c.drawLine(200, 216, 200, 268, p);
+        p.setStrokeWidth(3f); c.drawLine(176, 232, 192, 232, p);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(Theme.b2); c.drawPath(pMirror, p);
+        p.setColor(0xFFEAEEF3); c.drawPath(pHead, p);
+        p.setColor(0xFF2A2E34); c.drawPath(pGrille, p);
+        p.setColor(braking ? 0xFFFF3340 : 0xFFC8323A); c.drawPath(pTail, p);
+        wheel(c, 106, 272, 24, 29, isLow(0), blink);
+        wheel(c, 236, 268, 22, 27, isLow(2), blink);
     }
 
     private void header(Canvas c, float x, String cap, float v, boolean right) {
