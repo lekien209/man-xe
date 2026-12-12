@@ -41,6 +41,7 @@ public class MusicController {
     public boolean hasSession = false;
     /** Loa đang có nhạc (không cần quyền, không cần tên bài). */
     public boolean audioActive = false;
+    public boolean forceActive = false; // chỉ dùng khi quay video thử
     public final java.util.LinkedList<String> log = new java.util.LinkedList<>();
 
     public void addLog(String s) {
@@ -61,9 +62,25 @@ public class MusicController {
         return sb.toString();
     }
 
+    public int volume() {
+        AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+        try { return am.getStreamVolume(AudioManager.STREAM_MUSIC); } catch (Exception e) { return 0; }
+    }
+
+    public int volumeMax() {
+        AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+        try { return am.getStreamMaxVolume(AudioManager.STREAM_MUSIC); } catch (Exception e) { return 15; }
+    }
+
+    public void changeVolume(boolean up) {
+        AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+        try { am.adjustStreamVolume(AudioManager.STREAM_MUSIC, up ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0); } catch (Exception ignored) {}
+        fire();
+    }
+
     private final Runnable audioPoll = new Runnable() { public void run() {
         AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-        boolean a = am != null && am.isMusicActive();
+        boolean a = forceActive || (am != null && am.isMusicActive());
         if (a != audioActive) {
             audioActive = a;
             addLog(a ? "Loa bắt đầu có nhạc" : "Loa hết nhạc");

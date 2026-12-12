@@ -497,7 +497,7 @@ public class CarSceneView extends AnimView {
         c.restore();
         if (speedKmh > 1 && wheelImg != null) next(33); // xe chạy: bánh quay
         else if (anyLow()) next(500); // chỉ nhấp nháy khi có lốp non; bình thường đứng yên
-        else if (!Theme.day) next(400); // sao lấp lánh
+        else next(Theme.day ? 120 : 400); // mây trôi / sao lấp lánh
     }
 
     /** Quầng sáng tròn màu vàng ấm, đậm ở tâm, mờ dần ra ngoài. */
@@ -577,7 +577,7 @@ public class CarSceneView extends AnimView {
                     new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
         }
         c.drawRect(-40, -40, W + 40, SKY_H, sky);
-        if (d) return;
+        if (d) { drawDaySky(c, now); return; }
         if (stars == null) {
             java.util.Random rnd = new java.util.Random(7);
             stars = new float[70 * 4];
@@ -597,6 +597,50 @@ public class CarSceneView extends AnimView {
             float tw = 0.55f + 0.45f * (float) Math.sin(tt * (1.2f + (i % 5) * 0.35f) + ph);
             p.setColor(Theme.alpha(0xFFFFFFFF, Math.max(0, Math.min(1, fade * tw))));
             c.drawCircle(x, y, rad, p);
+        }
+    }
+
+    // ban ngày: mặt trời góc phải có quầng, mây trắng trôi chậm sang trái
+    private Bitmap[] clouds;
+    private static final float[][] CLOUD = { // x gốc, y, tỉ lệ, tốc độ (đv/giây), loại
+            {40, 34, 1.0f, 3.2f, 0}, {190, 70, 0.7f, 2.1f, 1}, {280, 22, 0.55f, 1.5f, 0}, {110, 112, 0.6f, 2.6f, 1}};
+
+    private void drawDaySky(Canvas c, long now) {
+        float sx = 272, sy = 46;
+        gp.setShader(new RadialGradient(sx, sy, 60, new int[]{0x99FFF4C8, 0x33FFF1C0, 0x00FFF1C0}, new float[]{0f, 0.4f, 1f}, Shader.TileMode.CLAMP));
+        c.drawCircle(sx, sy, 60, gp);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(0xFFFFF3C4); c.drawCircle(sx, sy, 15, p);
+        p.setColor(0xFFFFE58A); c.drawCircle(sx, sy, 12.5f, p);
+        if (clouds == null) {
+            clouds = new Bitmap[2];
+            for (int k = 0; k < 2; k++) {
+                Bitmap b = Bitmap.createBitmap(240, 96, Bitmap.Config.ARGB_8888);
+                Canvas cc = new Canvas(b);
+                Paint cp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                cc.scale(3, 3);
+                cp.setColor(0x33A9C4D8); // bóng dưới mây
+                RectF rr = new RectF(6, 22, 74, 31); cc.drawRoundRect(rr, 5, 5, cp);
+                cp.setColor(0xF2FFFFFF);
+                if (k == 0) {
+                    rr.set(6, 16, 74, 29); cc.drawRoundRect(rr, 7, 7, cp);
+                    cc.drawCircle(26, 15, 11, cp); cc.drawCircle(44, 11, 13, cp); cc.drawCircle(60, 17, 8, cp);
+                } else {
+                    rr.set(10, 18, 66, 29); cc.drawRoundRect(rr, 6, 6, cp);
+                    cc.drawCircle(28, 16, 9, cp); cc.drawCircle(44, 14, 10, cp);
+                }
+                clouds[k] = b;
+            }
+        }
+        float tt = now / 1000f;
+        bp.setAlpha(255);
+        for (float[] cl : CLOUD) {
+            float w = 80 * cl[2], hh = 32 * cl[2];
+            float span = W + w + 20;
+            float x = cl[0] - tt * cl[3];
+            x = ((x % span) + span) % span - w; // trôi sang trái, ra khỏi khung thì quay lại bên phải
+            r.set(x, cl[1], x + w, cl[1] + hh);
+            c.drawBitmap(clouds[(int) cl[4]], null, r, bp);
         }
     }
 

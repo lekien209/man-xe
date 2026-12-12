@@ -116,6 +116,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
     private final Runnable demoSpeedTick = new Runnable() { public void run() {
         if (demoSpeed <= 0) return;
         scene.setSpeed(demoSpeed, false); gauge.setSpeed(demoSpeed);
+        mc.forceActive = true;
         h.postDelayed(this, 1000);
     } };
     private boolean btSourceDone = false; // đã chuyển nguồn nhạc Bluetooth trong chuyến này
@@ -252,6 +253,8 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
             }
             public void onNext() { mc.next(); }
             public void onNeedPermission() { openNotifAccess(); }
+            public void onVolume(boolean up) { mc.changeVolume(up); }
+            public void onOpenBt() { btSourceDone = false; switchBtSource(true); }
         };
     }
 
