@@ -146,15 +146,16 @@ w.node_tree.nodes['Background'].inputs['Color'].default_value = (0.35, 0.37, 0.4
 w.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.6
 
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'
-sc.cycles.samples = 40; sc.cycles.use_denoising = True
+sc.cycles.samples = 64; sc.cycles.use_denoising = True
 sc.render.film_transparent = True
-sc.render.resolution_x = 420; sc.render.resolution_y = 300; sc.render.resolution_percentage = 100
+RW, RH = 300, 214
+sc.render.resolution_x = RW; sc.render.resolution_y = RH; sc.render.resolution_percentage = 100
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 
-meta = {'w': 420, 'h': 300, 'frames': NF, 'chambers': [], 'plugs': []}
+meta = {'w': RW, 'h': RH, 'frames': NF, 'chambers': [], 'plugs': []}
 def proj(v):
-    p = world_to_camera_view(sc, co, v); return [round(p.x*420, 1), round((1-p.y)*300, 1)]
+    p = world_to_camera_view(sc, co, v); return [round(p.x*RW, 1), round((1-p.y)*RH, 1)]
 for fr in range(NF):
     th = 2*math.pi*fr/NF
     crank.rotation_euler = (th, 0, 0)
