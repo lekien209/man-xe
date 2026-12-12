@@ -9,7 +9,7 @@ import android.util.AttributeSet;
 
 /** Đồng hồ tốc độ vòng cung + khối "còn bao nhiêu km tới điểm đến". Hệ toạ độ 340x110. */
 public class GaugeView extends AnimView {
-    private static final float W = 340, H = 110, CX = 170, CY = 98, R = 80, MAX = 120;
+    private static final float W = 340, H = 148, CX = 170, CY = 116, R = 92, MAX = 120;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arc = new RectF(CX - R, CY - R, CX + R, CY + R);
@@ -47,11 +47,11 @@ public class GaugeView extends AnimView {
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setStrokeWidth(8);
-        p.setColor(Theme.panel2());
+        p.setColor(Theme.alpha(Theme.text(), 0.16f)); // nền cung sáng hơn cho dễ nhìn ban đêm
         c.drawArc(arc, 180, 180, false, p);
         float frac = Math.min(1, shown / MAX);
         if (frac > 0.002f) {
-            p.setColor(Theme.accent());
+            p.setColor(shown > 80 ? Theme.RED : Theme.accent()); // vượt 80 km/h thì đỏ
             c.drawArc(arc, 180, 180 * frac, false, p);
         }
         // vạch
@@ -65,9 +65,14 @@ public class GaugeView extends AnimView {
             float cs = (float) Math.cos(ang), sn = (float) Math.sin(ang);
             c.drawLine(CX + cs * r0, CY - sn * r0, CX + cs * r1, CY - sn * r1, p);
             if (major) {
-                tp.setTextSize(11); tp.setColor(Theme.sub()); tp.setTextAlign(Paint.Align.CENTER);
-                float rl = R - 30;
-                c.drawText(String.valueOf(v), CX + cs * rl, CY - sn * rl + 4, tp);
+                tp.setTextSize(12); tp.setColor(Theme.sub()); tp.setTextAlign(Paint.Align.CENTER);
+                if (v == 0 || v == MAX) {
+                    // 0 và 120 đặt dưới hai đầu cung để kim không đè
+                    c.drawText(String.valueOf(v), CX + cs * (R - 2), CY + 20, tp);
+                } else {
+                    float rl = R - 32;
+                    c.drawText(String.valueOf(v), CX + cs * rl, CY - sn * rl + 4, tp);
+                }
             }
         }
         // kim
@@ -77,18 +82,18 @@ public class GaugeView extends AnimView {
         p.setStrokeWidth(3);
         p.setColor(0xFFFF6B5A);
         // kim chỉ vẽ phần ngoài để không che số
-        c.drawLine(CX + cs * 40, CY - sn * 40, CX + cs * (R - 6), CY - sn * (R - 6), p);
+        c.drawLine(CX + cs * 50, CY - sn * 50, CX + cs * (R - 6), CY - sn * (R - 6), p);
         p.setStyle(Paint.Style.FILL);
 
         // số
         tp.setTextAlign(Paint.Align.CENTER);
-        tp.setTextSize(30); tp.setFakeBoldText(true); tp.setColor(Theme.text());
+        tp.setTextSize(36); tp.setFakeBoldText(true); tp.setColor(shown > 80 ? Theme.RED : Theme.text());
         String sp = String.valueOf(Math.round(shown));
-        c.drawText(sp, CX, CY - 4, tp);
+        c.drawText(sp, CX, CY - 14, tp);
         tp.setFakeBoldText(false);
-        tp.setTextAlign(Paint.Align.LEFT);
         tp.setTextSize(13); tp.setColor(Theme.sub());
-        c.drawText("km/h", CX + R + 14, CY - 2, tp);
+        c.drawText("km/h", CX, CY + 6, tp); // ngay dưới con số
+        tp.setTextAlign(Paint.Align.LEFT);
 
         // ---- điểm đến ----
         if (hasDest) {

@@ -213,7 +213,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         scene = new CarSceneView(this, null);
         root.add(scene, 342, 50, 682, 476, 16);
         gauge = new GaugeView(this, null);
-        root.add(gauge, 342, 478, 682, 588, 0);
+        root.add(gauge, 342, 440, 682, 588, 0);
 
         weather = new WeatherView(this, null);
         root.add(weather, 694, 50, 1012, 176, 16);
