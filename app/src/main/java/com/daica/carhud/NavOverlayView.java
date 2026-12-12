@@ -13,7 +13,7 @@ import android.view.View;
 
 /** Lớp phủ trên bản đồ: thẻ chỉ đường, thẻ ETA, nút tìm, về vị trí, phóng to/thu nhỏ. Hệ toạ độ rộng 318. */
 public class NavOverlayView extends View {
-    public interface Actions { void onSearch(); void onCancelRoute(); void onRecenter(); void onZoom(boolean in); }
+    public interface Actions { void onSearch(); void onCancelRoute(); void onRecenter(); void onZoom(boolean in); void onCam(); void onCamSwitch(); }
 
     private static final float W = 318;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -22,13 +22,14 @@ public class NavOverlayView extends View {
     private final Path path = new Path();
 
     public Actions actions;
-    public boolean hasRoute = false, following = true;
+    public boolean hasRoute = false, following = true, camMode = false;
+    public String camInfo = "";
     public String instr = "", road = "", etaMain = "", etaSub = "", msg = null, attrib = "© OpenStreetMap";
     public NavHelper.Step step;
     private RectF pressed = null; // nút đang được chạm (vẽ sáng lên)
 
     // vùng nút (toạ độ thiết kế) để bắt chạm
-    private final RectF bSearch = new RectF(), bCancel = new RectF(), bCenter = new RectF(), bZin = new RectF(), bZout = new RectF();
+    private final RectF bSearch = new RectF(), bCancel = new RectF(), bCenter = new RectF(), bZin = new RectF(), bZout = new RectF(), bCam = new RectF(), bCamSw = new RectF();
 
     public NavOverlayView(Context c, AttributeSet a) { super(c, a); }
 
@@ -39,6 +40,29 @@ public class NavOverlayView extends View {
         float s = s(), H = getHeight() / s;
         c.save();
         c.scale(s, s);
+        bCam.setEmpty(); bCamSw.setEmpty();
+        if (camMode) {
+            bCam.set(W - 62, 12, W - 12, 54);
+            r.set(bCam); card(c, r);
+            if (pressed == bCam) { p.setColor(Theme.alpha(Theme.ACCENT, 0.35f)); c.drawRoundRect(r, 14, 14, p); }
+            tp.setColor(Theme.ACCENT); tp.setTextSize(14); tp.setFakeBoldText(true);
+            c.drawText("MAP", bCam.left + 9, bCam.top + 27, tp);
+            bCamSw.set(W - 120, 12, W - 70, 54);
+            r.set(bCamSw); card(c, r);
+            if (pressed == bCamSw) { p.setColor(Theme.alpha(Theme.ACCENT, 0.35f)); c.drawRoundRect(r, 14, 14, p); }
+            tp.setColor(Theme.text()); tp.setTextSize(13);
+            c.drawText("Cam " + camInfo, bCamSw.left + 5, bCamSw.top + 26, tp);
+            tp.setFakeBoldText(false);
+            if (msg != null) {
+                tp.setTextSize(14); tp.setColor(0xFFFFFFFF);
+                float w = Math.min(W - 40, tp.measureText(msg) + 28);
+                r.set((W - w) / 2, 66, (W + w) / 2, 100);
+                p.setColor(0xE6000000); c.drawRoundRect(r, 17, 17, p);
+                c.drawText(TextUtils.ellipsize(msg, tp, w - 20, TextUtils.TruncateAt.END).toString(), r.left + 14, r.top + 22, tp);
+            }
+            c.restore();
+            return;
+        }
         if (!hasRoute) { /* bSearch đặt lại bên dưới */ } else bSearch.setEmpty();
         bCancel.setEmpty(); bCenter.setEmpty();
 
@@ -84,6 +108,11 @@ public class NavOverlayView extends View {
         float bx = W - 52, by = hasRoute ? H - 210 : H - 160;
         bZin.set(bx, by, bx + 42, by + 42);
         bZout.set(bx, by + 48, bx + 42, by + 90);
+        bCam.set(bx, by - 54, bx + 42, by - 12);
+        roundBtn(c, bCam);
+        tp.setColor(Theme.ACCENT); tp.setTextSize(12); tp.setFakeBoldText(true);
+        c.drawText("360", bCam.centerX() - tp.measureText("360") / 2, bCam.centerY() + 4.5f, tp);
+        tp.setFakeBoldText(false);
         roundBtn(c, bZin); roundBtn(c, bZout);
         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.6f); p.setStrokeCap(Paint.Cap.ROUND); p.setColor(Theme.text());
         c.drawLine(bZin.centerX() - 8, bZin.centerY(), bZin.centerX() + 8, bZin.centerY(), p);
@@ -203,7 +232,11 @@ public class NavOverlayView extends View {
         if (act == MotionEvent.ACTION_DOWN) {
             downHit = null;
             // ô tìm kiếm: nới rộng vùng chạm cho màn cảm ứng kém nhạy
-            if (!hasRoute && x > 4 && x < W - 4 && y > 0 && y < 70) downHit = bSearch;
+            if (camMode) {
+                if (hit(bCam, x, y)) downHit = bCam; else if (hit(bCamSw, x, y)) downHit = bCamSw;
+            }
+            else if (hit(bCam, x, y)) downHit = bCam;
+            else if (!hasRoute && x > 4 && x < W - 4 && y > 0 && y < 70) downHit = bSearch;
             else if (hit(bCancel, x, y)) downHit = bCancel;
             else if (hit(bCenter, x, y)) downHit = bCenter;
             else if (hit(bZin, x, y)) downHit = bZin;
@@ -221,7 +254,9 @@ public class NavOverlayView extends View {
             invalidate();
             playSoundEffect(android.view.SoundEffectConstants.CLICK);
             if (actions != null) {
-                if (h == bSearch) actions.onSearch();
+                if (h == bCam) actions.onCam();
+                else if (h == bCamSw) actions.onCamSwitch();
+                else if (h == bSearch) actions.onSearch();
                 else if (h == bCancel) actions.onCancelRoute();
                 else if (h == bCenter) actions.onRecenter();
                 else if (h == bZin) actions.onZoom(true);

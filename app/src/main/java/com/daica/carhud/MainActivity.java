@@ -82,6 +82,8 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
     private TopBarView top;
     private MapView map;
     private NavOverlayView nav;
+    private CamView camView;
+    private boolean camOn = false;
     private CarSceneView scene;
     private GaugeView gauge;
     private WeatherView weather;
@@ -194,6 +196,14 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         });
         applyTiles();
         mapBox.addView(map, new FrameLayout.LayoutParams(-1, -1));
+        camView = new CamView(this);
+        camView.setVisibility(View.GONE);
+        camView.listener = new CamView.Listener() {
+            public void onCamError(final int id, String why) {
+                h.post(new Runnable() { public void run() { toast("Không mở được cam số " + id + " — bấm \"Cam\" để thử số khác"); } });
+            }
+        };
+        mapBox.addView(camView, new FrameLayout.LayoutParams(-1, -1));
         nav = new NavOverlayView(this, null);
         mapBox.addView(nav, new FrameLayout.LayoutParams(-1, -1));
         root.add(mapBox, 12, 50, 330, 588, 16);
@@ -221,6 +231,13 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
             public void onCancelRoute() { confirmCancelRoute(); }
             public void onRecenter() { following = true; nav.following = true; nav.invalidate(); centerMap(true); }
             public void onZoom(boolean in) { if (in) map.getController().zoomIn(); else map.getController().zoomOut(); }
+            public void onCam() { setCam(!camOn); }
+            public void onCamSwitch() {
+                int n = CamView.count();
+                if (n <= 1) { toast(n == 0 ? "Màn không đưa cam nào ra cho app" : "Máy chỉ có 1 cam"); return; }
+                prefs.edit().putInt("camId", (prefs.getInt("camId", 0) + 1) % n).apply();
+                setCam(true);
+            }
         };
         music.actions = new MusicView.Actions() {
             public void onPrev() { mc.prev(); }
@@ -232,6 +249,26 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
             public void onNext() { mc.next(); }
             public void onNeedPermission() { openNotifAccess(); }
         };
+    }
+
+    /** Bật/tắt phát cam 360 trực tiếp trong ô bản đồ. */
+    private void setCam(boolean on) {
+        if (on && CamView.count() == 0) {
+            toast("Màn không đưa cam nào ra cho app (cam 360 có thể là đầu vào riêng)");
+            return;
+        }
+        camOn = on;
+        nav.camMode = on;
+        if (on) {
+            int id = Math.min(prefs.getInt("camId", 0), Math.max(0, CamView.count() - 1));
+            nav.camInfo = String.valueOf(id + 1) + "/" + CamView.count();
+            camView.setVisibility(View.VISIBLE);
+            camView.start(id);
+        } else {
+            camView.stop();
+            camView.setVisibility(View.GONE);
+        }
+        nav.invalidate();
     }
 
     private void applyTiles() {
@@ -260,6 +297,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         isResumed = true;
         AnimView.resumeAll();
         map.onResume();
+        if (camOn) setCam(true);
         startLocation();
         music.perm = MusicController.hasPermission(this);
         mc.start();
@@ -275,6 +313,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
     protected void onPause() {
         isResumed = false;
         AnimView.running = false;
+        if (camOn) camView.stop();
         map.onPause();
         h.removeCallbacks(ticker);
         try { lm.removeUpdates(this); } catch (Exception ignored) {}
