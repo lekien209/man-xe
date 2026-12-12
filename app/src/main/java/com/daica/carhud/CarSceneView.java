@@ -690,6 +690,7 @@ public class CarSceneView extends AnimView {
         tp.setFakeBoldText(false); tp.setTextSize(13); tp.setColor(Theme.sub());
         String tt = t.noSignal ? "mất sóng" : (t.temp == Integer.MIN_VALUE ? "--°C" : t.temp + "°C");
         c.drawText(tt, tx, y + 13, tp);
+        if (!t.noSignal) thermo(c, tx + tp.measureText(tt) + 5, y + 2, t.temp != Integer.MIN_VALUE && t.temp >= 70);
 
         tp.setFakeBoldText(true); tp.setTextSize(25);
         // số cũ (chưa nhận lại từ cảm biến trong 20 phút) vẽ mờ đi
@@ -699,6 +700,16 @@ public class CarSceneView extends AnimView {
         c.drawText(fmt(t.bar), tx, y + 38, tp);
         tp.setFakeBoldText(false); tp.setTextSize(11); tp.setColor(Theme.sub());
         c.drawText("bar", tx, y + 51, tp);
+    }
+
+    /** Nhiệt kế nhỏ (rộng ~6, cao ~13): bầu tròn dưới, ống trên; đỏ khi lốp nóng. */
+    private void thermo(Canvas c, float x, float y, boolean hot) {
+        int col = hot ? Theme.RED : Theme.sub();
+        p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f); p.setColor(col);
+        r.set(x + 1.2f, y, x + 4.8f, y + 9.5f); c.drawRoundRect(r, 1.8f, 1.8f, p);
+        p.setStyle(Paint.Style.FILL);
+        c.drawCircle(x + 3, y + 10.5f, 2.9f, p);
+        r.set(x + 2.3f, y + (hot ? 2.5f : 5.5f), x + 3.7f, y + 10); c.drawRect(r, p);
     }
 
     public boolean anyLow() {
