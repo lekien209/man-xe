@@ -702,9 +702,9 @@ public class CarSceneView extends AnimView {
         c.drawText("bar", tx, y + 51, tp);
     }
 
-    /** Nhiệt kế nhỏ (rộng ~6, cao ~13): bầu tròn dưới, ống trên; đỏ khi lốp nóng. */
+    /** Nhiệt kế nhỏ màu đỏ (rộng ~6, cao ~13): bầu tròn dưới, ống trên. */
     private void thermo(Canvas c, float x, float y, boolean hot) {
-        int col = hot ? Theme.RED : Theme.sub();
+        int col = Theme.RED; // luôn đỏ; lốp nóng thì vạch thuỷ ngân dâng cao
         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.2f); p.setColor(col);
         r.set(x + 1.2f, y, x + 4.8f, y + 9.5f); c.drawRoundRect(r, 1.8f, 1.8f, p);
         p.setStyle(Paint.Style.FILL);
