@@ -1,0 +1,2 @@
+6.0
+-rw-r--r-- 1 runner runner 2697199 Dec 12 10:53 /tmp/b15.apk

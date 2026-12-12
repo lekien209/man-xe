@@ -1,0 +1,82 @@
+12-12 10:53:16.976 D/AndroidRuntime( 3758): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-12 10:53:16.977 D/AndroidRuntime( 3758): CheckJNI is OFF
+12-12 10:53:17.001 D/AndroidRuntime( 3758): Calling main entry com.android.commands.pm.Pm
+12-12 10:53:17.077 I/chatty  ( 3797): uid=10008(com.google.android.gms) /system/bin/dex2oat expire 5 lines
+12-12 10:53:17.604 I/PackageManager.DexOptimizer( 2402): Running dexopt (dex2oat) on: /data/app/vmdl1657853818.tmp/base.apk pkg=com.daica.carhud isa=x86 vmSafeMode=false debuggable=true oatDir = /data/app/vmdl1657853818.tmp/oat
+12-12 10:53:17.639 W/dex2oat ( 3843): Unexpected CPU variant for X86 using defaults: x86
+12-12 10:53:17.639 W/dex2oat ( 3843): Mismatch between dex2oat instruction set features (ISA: X86 Feature string: smp,-ssse3,-sse4.1,-sse4.2,-avx,-avx2) and those of dex2oat executable (ISA: X86 Feature string: smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2) for the command line:
+12-12 10:53:17.640 W/dex2oat ( 3843): /system/bin/dex2oat --zip-fd=6 --zip-location=base.apk --oat-fd=7 --oat-location=/data/app/vmdl1657853818.tmp/oat/x86/base.odex --instruction-set=x86 --instruction-set-variant=x86 --instruction-set-features=default --runtime-arg -Xms64m --runtime-arg -Xmx512m --swap-fd=8 --debuggable
+12-12 10:53:17.640 I/dex2oat ( 3843): /system/bin/dex2oat --debuggable
+12-12 10:53:19.456 W/dex2oat ( 3843): Compilation of java.math.BigInteger kotlin.collections.unsigned.UArraysKt___UArraysJvmKt.sumOfBigInteger(short[], kotlin.jvm.functions.Function1) took 100.212ms
+12-12 10:53:19.927 W/dex2oat ( 3701): Compilation of java.lang.String[] com.google.android.gms.ads.internal.appcontent.q.a(java.lang.String, boolean) took 105.431ms
+12-12 10:53:22.085 W/dex2oat ( 3701): Compilation of java.util.List com.google.android.gms.ads.nonagon.ad.nativead.shim.i.a() took 137.828ms
+12-12 10:53:22.086 W/dex2oat ( 3701): Compilation of my com.google.android.gms.ads.nonagon.ad.nativead.shim.d.n() took 166.679ms
+12-12 10:53:22.380 W/dex2oat ( 3701): Compilation of zs com.google.android.gms.ads.nonagon.render.be.a(com.google.android.gms.ads.nonagon.transaction.k, com.google.android.gms.ads.nonagon.transaction.a, org.json.JSONObject) took 114.896ms
+12-12 10:53:22.390 I/dex2oat ( 3843): dex2oat took 4.750s (threads: 2) arena alloc=519KB java alloc=1423KB native alloc=14MB free=2MB
+12-12 10:53:22.645 V/BackupManagerService( 2402): restoreAtInstall pkg=com.daica.carhud token=1 restoreSet=0
+12-12 10:53:22.831 I/AndroidRuntime( 3758): VM exiting with result code 0.
+12-12 10:53:23.206 D/AndroidRuntime( 4067): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-12 10:53:23.206 D/AndroidRuntime( 4067): CheckJNI is OFF
+12-12 10:53:23.225 D/AndroidRuntime( 4067): Calling main entry com.android.commands.am.Am
+12-12 10:53:23.226 W/dex2oat ( 3701): Compilation of void aht.g(java.util.List) took 150.399ms
+12-12 10:53:23.229 W/dex2oat ( 3701): Compilation of ahv ahv.a(byte[]) took 182.819ms
+12-12 10:53:23.260 I/ActivityManager( 2402): START u0 {flg=0x10000000 cmp=com.daica.carhud/.MainActivity} from uid 0 on display 0
+12-12 10:53:23.289 D/AndroidRuntime( 4067): Shutting down VM
+12-12 10:53:23.302 I/ActivityManager( 2402): Start proc 4097:com.daica.carhud/u0a61 for activity com.daica.carhud/.MainActivity
+12-12 10:53:23.317 W/System  ( 4097): ClassLoader referenced unknown path: /data/app/com.daica.carhud-1/lib/x86
+12-12 10:53:23.326 I/dex2oat ( 3701): Skipping compilation of int akp.a(java.lang.Comparable): it contains a non natural loop
+12-12 10:53:23.424 I/StorageUtils( 4097): /data/user/0/com.daica.carhud/files is writable
+12-12 10:53:23.427 I/StorageUtils( 4097): /storage/emulated/0/Android/data/com.daica.carhud/files is writable
+12-12 10:53:23.428 I/StorageUtils( 4097): /data/user/0/com.daica.carhud/files is writable
+12-12 10:53:23.429 I/StorageUtils( 4097): /storage/emulated/0/Android/data/com.daica.carhud/files is writable
+12-12 10:53:23.519 I/dex2oat ( 3701): dex2oat took 7.004s (threads: 2) arena alloc=8MB java alloc=3MB native alloc=21MB free=3MB
+12-12 10:53:24.420 W/dex2oat ( 4213): Unexpected CPU variant for X86 using defaults: x86
+12-12 10:53:24.420 W/dex2oat ( 4213): Mismatch between dex2oat instruction set features (ISA: X86 Feature string: smp,-ssse3,-sse4.1,-sse4.2,-avx,-avx2) and those of dex2oat executable (ISA: X86 Feature string: smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2) for the command line:
+12-12 10:53:24.420 W/dex2oat ( 4213): /system/bin/dex2oat --runtime-arg -classpath --runtime-arg  --instruction-set=x86 --instruction-set-features=smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2 --runtime-arg -Xrelocate --boot-image=/system/framework/boot.art --runtime-arg -Xms64m --runtime-arg -Xmx512m --instruction-set-variant=x86 --instruction-set-features=default --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000001/oat/x86/CronetDynamite.dex
+12-12 10:53:24.422 I/dex2oat ( 4213): /system/bin/dex2oat --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000001/CronetDynamite.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000001/oat/x86/CronetDynamite.dex
+12-12 10:53:24.959 I/dex2oat ( 4213): dex2oat took 538.966ms (threads: 2) arena alloc=155KB java alloc=268KB native alloc=2MB free=1337KB
+12-12 10:53:25.001 W/dex2oat ( 4281): Unexpected CPU variant for X86 using defaults: x86
+12-12 10:53:25.002 W/dex2oat ( 4281): Mismatch between dex2oat instruction set features (ISA: X86 Feature string: smp,-ssse3,-sse4.1,-sse4.2,-avx,-avx2) and those of dex2oat executable (ISA: X86 Feature string: smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2) for the command line:
+12-12 10:53:25.002 W/dex2oat ( 4281): /system/bin/dex2oat --runtime-arg -classpath --runtime-arg  --instruction-set=x86 --instruction-set-features=smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2 --runtime-arg -Xrelocate --boot-image=/system/framework/boot.art --runtime-arg -Xms64m --runtime-arg -Xmx512m --instruction-set-variant=x86 --instruction-set-features=default --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000002/oat/x86/DynamiteLoader.dex
+12-12 10:53:25.002 I/dex2oat ( 4281): /system/bin/dex2oat --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000002/oat/x86/DynamiteLoader.dex
+12-12 10:53:25.163 I/ActivityManager( 2402): Displayed com.daica.carhud/.MainActivity: +1s871ms
+12-12 10:53:25.407 E/Gmail   ( 4267): android.content.pm.PackageManager$NameNotFoundException: com.google.android.email
+12-12 10:53:25.407 E/Gmail   ( 4267): 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:137)
+12-12 10:53:25.514 I/dex2oat ( 4281): dex2oat took 512.275ms (threads: 2) arena alloc=982KB java alloc=218KB native alloc=2MB free=1846KB
+12-12 10:53:25.677 W/dex2oat ( 4331): Unexpected CPU variant for X86 using defaults: x86
+12-12 10:53:25.677 W/dex2oat ( 4331): Mismatch between dex2oat instruction set features (ISA: X86 Feature string: smp,-ssse3,-sse4.1,-sse4.2,-avx,-avx2) and those of dex2oat executable (ISA: X86 Feature string: smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2) for the command line:
+12-12 10:53:25.677 W/dex2oat ( 4331): /system/bin/dex2oat --runtime-arg -classpath --runtime-arg  --instruction-set=x86 --instruction-set-features=smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2 --runtime-arg -Xrelocate --boot-image=/system/framework/boot.art --runtime-arg -Xms64m --runtime-arg -Xmx512m --instruction-set-variant=x86 --instruction-set-features=default --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000003/DynamiteModulesA.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000003/oat/x86/DynamiteModulesA.dex
+12-12 10:53:25.677 I/dex2oat ( 4331): /system/bin/dex2oat --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000003/DynamiteModulesA.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000003/oat/x86/DynamiteModulesA.dex
+12-12 10:53:25.941 W/GCM     ( 3175): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.daica.carhud flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-12 10:53:25.943 W/GCM     ( 3175): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.daica.carhud flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-12 10:53:25.961 I/UpdateIcingCorporaServi( 2887): Updating corpora: APPS=com.daica.carhud, CONTACTS=MAYBE
+12-12 10:53:25.984 I/ChromeSync( 3213): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.daica.carhud flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-12 10:53:25.985 I/FontLog ( 3213): Package com.daica.carhud has no metadata [CONTEXT service_id=132 ]
+12-12 10:53:26.012 I/ChromeSync( 3213): [Persistence,AffiliationManager] One of affiliation or grouping data for android://g6-aBE1TW8m5iRIBUc5zZJX-JZPQrBk3Nq6VjFbENlZin4wnk73ainX2GekkPLi7wKSyNtGMMjmNQxPzDKbXAg==@com.daica.carhud/ was not found. Marking affiliation data as stale...
+12-12 10:53:26.968 I/dex2oat ( 4331): Skipping compilation of int sr.a(java.lang.Comparable): it contains a non natural loop
+12-12 10:53:27.058 I/dex2oat ( 4331): dex2oat took 1.381s (threads: 2) arena alloc=5MB java alloc=594KB native alloc=8MB free=5MB
+12-12 10:53:27.144 W/dex2oat ( 4391): Unexpected CPU variant for X86 using defaults: x86
+12-12 10:53:27.144 W/dex2oat ( 4391): Mismatch between dex2oat instruction set features (ISA: X86 Feature string: smp,-ssse3,-sse4.1,-sse4.2,-avx,-avx2) and those of dex2oat executable (ISA: X86 Feature string: smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2) for the command line:
+12-12 10:53:27.145 W/dex2oat ( 4391): /system/bin/dex2oat --runtime-arg -classpath --runtime-arg  --instruction-set=x86 --instruction-set-features=smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2 --runtime-arg -Xrelocate --boot-image=/system/framework/boot.art --runtime-arg -Xms64m --runtime-arg -Xmx512m --instruction-set-variant=x86 --instruction-set-features=default --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000004/oat/x86/DynamiteModulesC.dex
+12-12 10:53:27.145 I/dex2oat ( 4391): /system/bin/dex2oat --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000004/oat/x86/DynamiteModulesC.dex
+12-12 10:53:28.023 W/dex2oat ( 4391): No verified method for method calling String.<init>: java.lang.String android.text.TextUtils.substring(java.lang.CharSequence, int, int)
+12-12 10:53:28.277 W/dex2oat ( 4391): Compilation of boolean hz.a(android.graphics.drawable.Drawable) took 125.526ms
+12-12 10:53:28.801 I/dex2oat ( 4391): Skipping compilation of int azi.a(java.lang.Comparable): it contains a non natural loop
+12-12 10:53:28.879 I/dex2oat ( 4391): dex2oat took 1.734s (threads: 2) arena alloc=38MB java alloc=1868KB native alloc=45MB free=36MB
+12-12 10:53:28.931 W/dex2oat ( 4408): Unexpected CPU variant for X86 using defaults: x86
+12-12 10:53:28.932 W/dex2oat ( 4408): Mismatch between dex2oat instruction set features (ISA: X86 Feature string: smp,-ssse3,-sse4.1,-sse4.2,-avx,-avx2) and those of dex2oat executable (ISA: X86 Feature string: smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2) for the command line:
+12-12 10:53:28.932 W/dex2oat ( 4408): /system/bin/dex2oat --runtime-arg -classpath --runtime-arg  --instruction-set=x86 --instruction-set-features=smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2 --runtime-arg -Xrelocate --boot-image=/system/framework/boot.art --runtime-arg -Xms64m --runtime-arg -Xmx512m --instruction-set-variant=x86 --instruction-set-features=default --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000005/oat/x86/GoogleCertificates.dex
+12-12 10:53:28.932 I/dex2oat ( 4408): /system/bin/dex2oat --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000005/oat/x86/GoogleCertificates.dex
+12-12 10:53:29.011 I/dex2oat ( 4408): dex2oat took 79.382ms (threads: 2) arena alloc=489KB java alloc=160KB native alloc=1786KB free=2MB
+12-12 10:53:29.067 W/dex2oat ( 4411): Unexpected CPU variant for X86 using defaults: x86
+12-12 10:53:29.067 W/dex2oat ( 4411): Mismatch between dex2oat instruction set features (ISA: X86 Feature string: smp,-ssse3,-sse4.1,-sse4.2,-avx,-avx2) and those of dex2oat executable (ISA: X86 Feature string: smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2) for the command line:
+12-12 10:53:29.067 W/dex2oat ( 4411): /system/bin/dex2oat --runtime-arg -classpath --runtime-arg  --instruction-set=x86 --instruction-set-features=smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2 --runtime-arg -Xrelocate --boot-image=/system/framework/boot.art --runtime-arg -Xms64m --runtime-arg -Xmx512m --instruction-set-variant=x86 --instruction-set-features=default --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000006/MapsDynamite.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000006/oat/x86/MapsDynamite.dex
+12-12 10:53:29.067 I/dex2oat ( 4411): /system/bin/dex2oat --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000006/MapsDynamite.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000006/oat/x86/MapsDynamite.dex
+12-12 10:53:29.683 W/dex2oat ( 4411): No verified method for method calling String.<init>: java.lang.String android.text.TextUtils.substring(java.lang.CharSequence, int, int)
+12-12 10:53:30.770 I/dex2oat ( 4411): Skipping compilation of int ach.a(java.lang.Comparable): it contains a non natural loop
+12-12 10:53:30.930 I/dex2oat ( 4411): dex2oat took 1.862s (threads: 2) arena alloc=6MB java alloc=1977KB native alloc=15MB free=4MB
+12-12 10:53:30.975 W/dex2oat ( 4436): Unexpected CPU variant for X86 using defaults: x86
+12-12 10:53:30.976 W/dex2oat ( 4436): Mismatch between dex2oat instruction set features (ISA: X86 Feature string: smp,-ssse3,-sse4.1,-sse4.2,-avx,-avx2) and those of dex2oat executable (ISA: X86 Feature string: smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2) for the command line:
+12-12 10:53:30.976 W/dex2oat ( 4436): /system/bin/dex2oat --runtime-arg -classpath --runtime-arg  --instruction-set=x86 --instruction-set-features=smp,ssse3,-sse4.1,-sse4.2,-avx,-avx2 --runtime-arg -Xrelocate --boot-image=/system/framework/boot.art --runtime-arg -Xms64m --runtime-arg -Xmx512m --instruction-set-variant=x86 --instruction-set-features=default --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000007/MeasurementDynamite.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000007/oat/x86/MeasurementDynamite.dex
+12-12 10:53:30.976 I/dex2oat ( 4436): /system/bin/dex2oat --dex-file=/data/data/com.google.android.gms/app_chimera/m/00000007/MeasurementDynamite.apk --oat-file=/data/data/com.google.android.gms/app_chimera/m/00000007/oat/x86/MeasurementDynamite.dex
+12-12 10:53:31.233 I/dex2oat ( 4436): dex2oat took 258.001ms (threads: 2) arena alloc=1634KB java alloc=459KB native alloc=3MB free=2MB
