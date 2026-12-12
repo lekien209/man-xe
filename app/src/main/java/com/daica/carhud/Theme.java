@@ -27,7 +27,14 @@ public final class Theme {
         b1 = CAR_COLORS[idx][0]; b2 = CAR_COLORS[idx][1]; b3 = CAR_COLORS[idx][2];
     }
 
-    public static final int ACCENT = 0xFF2BB3A2;
+    /** Màu nhấn của nút/biểu tượng: đen trắng (ban ngày đen, ban đêm trắng). */
+    public static int accent() { return day ? 0xFF1E242D : 0xFFF2F4F7; }
+    /** Màu chữ/biểu tượng nằm trên nền accent(). */
+    public static int onAccent() { return day ? 0xFFFFFFFF : 0xFF0E1116; }
+    /** Màu đường chỉ đường và mũi tên vị trí trên bản đồ (giữ màu cho dễ nhìn). */
+    public static final int ROUTE = 0xFF2BB3A2;
+    /** Pin cảm biến tốt. */
+    public static final int BATT = 0xFF34C759;
     public static final int RED = 0xFFFF4D57;
     public static final int AMBER = 0xFFFFB547;
 

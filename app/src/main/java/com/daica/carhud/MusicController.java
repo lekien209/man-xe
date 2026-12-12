@@ -39,6 +39,39 @@ public class MusicController {
     public long position = 0, duration = 0, posTime = 0;
     public Bitmap art;
     public boolean hasSession = false;
+    /** Loa đang có nhạc (không cần quyền, không cần tên bài). */
+    public boolean audioActive = false;
+    public final java.util.LinkedList<String> log = new java.util.LinkedList<>();
+
+    public void addLog(String s) {
+        synchronized (log) {
+            if (!log.isEmpty() && log.getFirst().endsWith(s)) return;
+            log.addFirst(new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date()) + "  " + s);
+            while (log.size() > 60) log.removeLast();
+        }
+    }
+
+    public String logText() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Quyền đọc thông báo: ").append(hasPermission(ctx) ? "đã cho phép" : "CHƯA cho phép").append('\n');
+        sb.append("Dịch vụ đọc thông báo: ").append(MediaListenerService.connected ? "đang chạy" : "chưa chạy").append('\n');
+        sb.append("Phiên phát nhạc: ").append(mc == null ? "không có" : mc.getPackageName()).append('\n');
+        sb.append("Loa đang có nhạc: ").append(audioActive ? "có" : "không").append("\n\n");
+        synchronized (log) { for (String l : log) sb.append(l).append('\n'); }
+        return sb.toString();
+    }
+
+    private final Runnable audioPoll = new Runnable() { public void run() {
+        AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+        boolean a = am != null && am.isMusicActive();
+        if (a != audioActive) {
+            audioActive = a;
+            addLog(a ? "Loa bắt đầu có nhạc" : "Loa hết nhạc");
+            if (!hasSession && title.length() == 0) playing = a;
+            fire();
+        }
+        h.postDelayed(this, 2000);
+    } };
 
     private final Context ctx;
     private final Listener listener;
@@ -61,6 +94,7 @@ public class MusicController {
     private final BroadcastReceiver metaReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             Bundle b = i.getExtras();
+            addLog("Tín hiệu " + i.getAction() + (b == null ? "" : " " + b.keySet()));
             if (b == null) return;
             String t = str(b, "track", "title", "TITLE", "songName", "name");
             String a = str(b, "artist", "ARTIST", "singer", "artistName");
@@ -89,6 +123,7 @@ public class MusicController {
                 "com.syu.bt.music.info", "com.microntek.bt.music"};
         for (String a : acts) f.addAction(a);
         ctx.registerReceiver(metaReceiver, f);
+        h.post(audioPoll);
         start();
     }
 
@@ -120,7 +155,13 @@ public class MusicController {
     }
 
     private void fromNotification(StatusBarNotification sbn) {
-        if (hasSession || sbn == null) return;
+        if (sbn == null) return;
+        try {
+            Notification nn = sbn.getNotification();
+            CharSequence tt = nn != null && nn.extras != null ? nn.extras.getCharSequence(Notification.EXTRA_TITLE) : null;
+            if (!sbn.getPackageName().equals(ctx.getPackageName())) addLog("Thông báo " + sbn.getPackageName() + ": " + tt);
+        } catch (Exception ignored) {}
+        if (hasSession) return;
         String pkg = sbn.getPackageName().toLowerCase();
         if (pkg.equals(ctx.getPackageName())) return;
         if (!(pkg.contains("bt") || pkg.contains("blue") || pkg.contains("music") || pkg.contains("media") || pkg.contains("a2dp"))) return;
@@ -144,6 +185,9 @@ public class MusicController {
             return;
         }
         MediaController best = null;
+        StringBuilder pk = new StringBuilder();
+        for (MediaController c : list) pk.append(c.getPackageName()).append(' ');
+        addLog("Phiên nhạc đang có: " + (pk.length() == 0 ? "(không có)" : pk.toString().trim()));
         for (MediaController c : list) {
             if (c.getPackageName().equals(ctx.getPackageName())) continue;
             PlaybackState s = c.getPlaybackState();
@@ -224,6 +268,7 @@ public class MusicController {
     }
 
     public void release() {
+        h.removeCallbacks(audioPoll);
         try { ctx.unregisterReceiver(metaReceiver); } catch (Exception ignored) {}
         try { if (msm != null) msm.removeOnActiveSessionsChangedListener(sessListener); } catch (Exception ignored) {}
         if (mc != null) mc.unregisterCallback(cb);

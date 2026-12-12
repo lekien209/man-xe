@@ -39,7 +39,7 @@ public class MusicView extends AnimView {
         c.drawRoundRect(r, 16, 16, p);
 
         // tiêu đề
-        btIcon(c, 26, 26, btConnected ? Theme.ACCENT : Theme.sub());
+        btIcon(c, 26, 26, btConnected ? Theme.accent() : Theme.sub());
         tp.setTextSize(14); tp.setColor(Theme.sub()); tp.setFakeBoldText(false);
         c.drawText(btConnected ? "Bluetooth từ iPhone" : "Bluetooth chưa nối", 38, 31, tp);
 
@@ -54,17 +54,19 @@ public class MusicView extends AnimView {
             c.drawBitmap(art, null, r, p);
             c.restore();
         } else {
-            noteIcon(c, 75, 101, Theme.ACCENT);
+            noteIcon(c, 75, 101, Theme.accent());
         }
 
         // tên bài
-        String title = mc == null || mc.title.length() == 0 ? "Chưa phát nhạc" : mc.title;
+        boolean noName = mc == null || mc.title.length() == 0;
+        String title = !noName ? mc.title : (mc != null && mc.audioActive ? "Đang phát nhạc" : "Chưa phát nhạc");
         String artist = mc == null ? "" : mc.artist;
+        if (noName && mc != null && mc.audioActive) artist = "Bluetooth · màn chưa gửi tên bài";
         if (!perm && (mc == null || mc.title.length() == 0)) artist = "Chạm để cho phép đọc tên bài";
         float tx = 146, avail = W - tx - 18;
         tp.setTextSize(20); tp.setFakeBoldText(true); tp.setColor(Theme.text());
         c.drawText(TextUtils.ellipsize(title, tp, avail, TextUtils.TruncateAt.END).toString(), tx, 86, tp);
-        tp.setTextSize(15); tp.setFakeBoldText(false); tp.setColor(perm ? Theme.sub() : Theme.ACCENT);
+        tp.setTextSize(15); tp.setFakeBoldText(false); tp.setColor(perm ? Theme.sub() : Theme.accent());
         c.drawText(TextUtils.ellipsize(artist, tp, avail, TextUtils.TruncateAt.END).toString(), tx, 112, tp);
 
         // tiến trình
@@ -74,7 +76,7 @@ public class MusicView extends AnimView {
         if (dur > 0) {
             float f = pos / (float) dur;
             r.set(20, 178, 20 + (W - 40) * f, 182);
-            p.setColor(Theme.ACCENT); c.drawRoundRect(r, 2, 2, p);
+            p.setColor(Theme.accent()); c.drawRoundRect(r, 2, 2, p);
             c.drawCircle(20 + (W - 40) * f, 180, 5, p);
         }
         tp.setTextSize(12); tp.setColor(Theme.sub());
@@ -89,9 +91,9 @@ public class MusicView extends AnimView {
         if (pressed == 2) { p.setColor(Theme.panel2()); c.drawCircle(219, 232, 22, p); }
         skip(c, 99, 232, true, ic);
         skip(c, 219, 232, false, ic);
-        p.setColor(pressed == 1 ? 0xFF24998B : Theme.ACCENT);
+        p.setColor(pressed == 1 ? Theme.alpha(Theme.accent(), 0.75f) : Theme.accent());
         c.drawCircle(159, 232, 24, p);
-        p.setColor(0xFF0E1116);
+        p.setColor(Theme.onAccent());
         if (playing) {
             r.set(151, 222, 156, 242); c.drawRoundRect(r, 1.5f, 1.5f, p);
             r.set(162, 222, 167, 242); c.drawRoundRect(r, 1.5f, 1.5f, p);

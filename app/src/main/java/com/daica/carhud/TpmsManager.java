@@ -98,18 +98,26 @@ public class TpmsManager {
     private Thread reader;
     public volatile boolean connected = false;
     private boolean asked = false;
+    private long askedAt = 0;
     public final LinkedList<String> log = new LinkedList<>();
+    private String lastLine = "";
 
     private final BroadcastReceiver usbRx = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             String a = i.getAction();
             if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(a)) {
+                // chỉ đóng khi rút đúng đầu thu (rút cáp sạc/USB khác không được làm mất kết nối)
+                UsbDevice gone = i.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                UsbSerialPort p = port;
+                if (p != null && gone != null && p.getDriver().getDevice().getDeviceId() != gone.getDeviceId()) return;
+                addLog("Đã rút đầu thu");
                 close();
             } else if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(a)) {
                 asked = false;
                 main.postDelayed(new Runnable() { public void run() { connect(); } }, 800);
             } else if (ACTION_PERM.equals(a)) {
                 if (i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) connect();
+                else addLog("Không được cấp quyền USB");
             }
         }
     };
@@ -138,10 +146,16 @@ public class TpmsManager {
         List<UsbSerialDriver> drivers = UsbSerialProber.getDefaultProber().findAllDrivers(um);
         if (drivers.isEmpty()) { addLog("Không thấy đầu thu USB"); status(false); return; }
         UsbSerialDriver d = drivers.get(0);
+        for (UsbSerialDriver dd : drivers) {
+            int v = dd.getDevice().getVendorId();
+            if (v == 0x1A86 || v == 0x0403 || v == 0x10C4 || v == 0x067B) { d = dd; break; } // CH340, FTDI, CP210x, PL2303
+        }
         UsbDevice dev = d.getDevice();
         if (!um.hasPermission(dev)) {
-            if (!asked) {
+            if (!asked || System.currentTimeMillis() - askedAt > 600000) {
                 asked = true;
+                askedAt = System.currentTimeMillis();
+                addLog("Xin quyền dùng đầu thu USB");
                 PendingIntent pi = PendingIntent.getBroadcast(ctx, 0, new Intent(ACTION_PERM), 0);
                 um.requestPermission(dev, pi);
             }
@@ -220,7 +234,8 @@ public class TpmsManager {
             write(ACK);
             return;
         }
-        addLog(sb.toString().trim());
+        String line = sb.toString().trim();
+        if (!line.equals(lastLine)) { addLog(line); lastLine = line; }
         if (len == 6 && (a[o + 3] & 0xFF) == 0x18) {
             final int idx = idxOf(a[o + 4] & 0xFF);
             if (idx >= 0) main.post(new Runnable() { public void run() { if (listener != null) listener.onPaired(idx); } });
@@ -241,7 +256,7 @@ public class TpmsManager {
         if (len == 8) {
             int pos = a[o + 3] & 0xFF;
             final int idx = pos == 0x00 ? 0 : pos == 0x01 ? 1 : pos == 0x10 ? 2 : pos == 0x11 ? 3 : -1;
-            if (idx < 0) return;
+            if (idx < 0) return; // 0x05 = lốp dự phòng, không hiện
             final float bar = (a[o + 4] & 0xFF) * 3.44f / 100f;
             final int temp = (a[o + 5] & 0xFF) - 50;
             final int flags = a[o + 6] & 0xFF;
@@ -277,11 +292,15 @@ public class TpmsManager {
         try { ctx.unregisterReceiver(usbRx); } catch (Exception ignored) {}
     }
 
+    private String lastLog = "";
+
     private void addLog(String s) {
         synchronized (log) {
+            if (s.equals(lastLog)) return; // không ghi lặp cùng một dòng
+            lastLog = s;
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US);
             log.addFirst(f.format(new java.util.Date()) + "  " + s);
-            while (log.size() > 40) log.removeLast();
+            while (log.size() > 80) log.removeLast();
         }
     }
 

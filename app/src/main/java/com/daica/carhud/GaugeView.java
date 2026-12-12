@@ -51,7 +51,7 @@ public class GaugeView extends AnimView {
         c.drawArc(arc, 180, 180, false, p);
         float frac = Math.min(1, shown / MAX);
         if (frac > 0.002f) {
-            p.setColor(Theme.ACCENT);
+            p.setColor(Theme.accent());
             c.drawArc(arc, 180, 180 * frac, false, p);
         }
         // vạch
@@ -92,9 +92,9 @@ public class GaugeView extends AnimView {
 
         // ---- điểm đến ----
         if (hasDest) {
-            p.setColor(Theme.ACCENT);
+            p.setColor(Theme.accent());
             c.drawCircle(26, 40, 15, p);
-            c.save(); c.translate(26, 40); p.setColor(0xFF0E1116); c.drawPath(flag, p); c.restore();
+            c.save(); c.translate(26, 40); p.setColor(Theme.onAccent()); c.drawPath(flag, p); c.restore();
             tp.setTextSize(20); tp.setFakeBoldText(true); tp.setColor(Theme.text());
             c.drawText(destKm, 8, 82, tp);
             float w = tp.measureText(destKm);
@@ -104,7 +104,7 @@ public class GaugeView extends AnimView {
             r.set(8, 92, 84, 96);
             p.setColor(Theme.panel2()); c.drawRoundRect(r, 2, 2, p);
             r.set(8, 92, 8 + 76 * Math.max(0, Math.min(1, destProgress)), 96);
-            p.setColor(Theme.ACCENT); c.drawRoundRect(r, 2, 2, p);
+            p.setColor(Theme.accent()); c.drawRoundRect(r, 2, 2, p);
         }
         c.restore();
 

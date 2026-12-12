@@ -59,7 +59,7 @@ public class CarSceneView extends AnimView {
     private boolean carImgTried = false;
     private final RectF carDst = new RectF();
     private final Paint gp = new Paint(Paint.ANTI_ALIAS_FLAG); // vệt sáng đèn ban đêm
-    private static final LightingColorFilter NIGHT_DIM = new LightingColorFilter(0xFF7C8090, 0); // ban đêm xe tối đi cho đèn nổi
+    private static final LightingColorFilter NIGHT_DIM = new LightingColorFilter(0xFFAEB2BE, 0x080808); // ban đêm xe tối đi cho đèn nổi
     // bánh xe quay: ảnh đĩa bánh (đã "trải phẳng" từ ảnh xe) vẽ lại lên đúng elip bánh trong ảnh
     private Bitmap wheelImg;
     private static final float WR = 96;
@@ -360,12 +360,12 @@ public class CarSceneView extends AnimView {
             p.setColor(low ? Theme.cardLow() : Theme.card());
             c.drawRoundRect(r, 11, 11, p);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.4f);
-            p.setColor(low ? (blink ? Theme.RED : Theme.alpha(Theme.RED, 0.3f)) : Theme.ACCENT);
+            p.setColor(low ? (blink ? Theme.RED : Theme.alpha(Theme.RED, 0.3f)) : Theme.accent());
             c.drawRoundRect(r, 11, 11, p);
             p.setStyle(Paint.Style.FILL);
 
             // pin
-            int bc = t.lowBatt ? Theme.RED : Theme.ACCENT;
+            int bc = t.lowBatt ? Theme.RED : Theme.BATT;
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.3f); p.setColor(bc);
             r.set(x + 60, y + 7, x + 76, y + 16); c.drawRoundRect(r, 2, 2, p);
             p.setStyle(Paint.Style.FILL);
@@ -420,9 +420,8 @@ public class CarSceneView extends AnimView {
         p.setStyle(Paint.Style.FILL);
         p.setColor(Theme.panel()); c.drawRect(-40, -40, W + 40, H + 40, p);
 
-        // hai mốc ở góc trên
-        header(c, 12, "Áp suất tối thiểu", threshold, false);
-        header(c, W - 12, "Áp suất lý tưởng", ideal, true);
+        // bầu trời phía trên xe: đêm có sao lấp lánh, ngày trời xanh nhạt
+        drawSky(c, now);
 
         // xe: ảnh thật nếu có file car_i10.png, không thì hình vẽ dự phòng
         loadCarImg();
@@ -498,6 +497,7 @@ public class CarSceneView extends AnimView {
         c.restore();
         if (speedKmh > 1 && wheelImg != null) next(33); // xe chạy: bánh quay
         else if (anyLow()) next(500); // chỉ nhấp nháy khi có lốp non; bình thường đứng yên
+        else if (!Theme.day) next(400); // sao lấp lánh
     }
 
     /** Quầng sáng tròn màu vàng ấm, đậm ở tâm, mờ dần ra ngoài. */
@@ -562,6 +562,44 @@ public class CarSceneView extends AnimView {
         wheel(c, 236, 268, 22, 27, isLow(2), blink);
     }
 
+    // ---------- bầu trời ----------
+    private final Paint sky = new Paint();
+    private boolean skyDay = true;
+    private static final float SKY_H = 210;
+    private float[] stars;
+
+    private void drawSky(Canvas c, long now) {
+        boolean d = Theme.day;
+        if (sky.getShader() == null || skyDay != d) {
+            skyDay = d;
+            sky.setShader(new android.graphics.LinearGradient(0, 0, 0, SKY_H,
+                    d ? new int[]{0xFFBFDDF2, 0xFFE4F0F8, Theme.panel()} : new int[]{0xFF0B1230, 0xFF141B33, Theme.panel()},
+                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+        }
+        c.drawRect(-40, -40, W + 40, SKY_H, sky);
+        if (d) return;
+        if (stars == null) {
+            java.util.Random rnd = new java.util.Random(7);
+            stars = new float[70 * 4];
+            for (int i = 0; i < 70; i++) {
+                stars[i * 4] = rnd.nextFloat() * W;
+                float yy = (float) Math.pow(rnd.nextFloat(), 1.6) * (SKY_H - 40);
+                stars[i * 4 + 1] = yy;
+                stars[i * 4 + 2] = 0.5f + rnd.nextFloat() * (rnd.nextFloat() < 0.12f ? 1.3f : 0.6f);
+                stars[i * 4 + 3] = rnd.nextFloat() * 6.28f;
+            }
+        }
+        p.setStyle(Paint.Style.FILL);
+        float tt = now / 1000f;
+        for (int i = 0; i < 70; i++) {
+            float x = stars[i * 4], y = stars[i * 4 + 1], rad = stars[i * 4 + 2], ph = stars[i * 4 + 3];
+            float fade = 1f - y / (SKY_H - 30);
+            float tw = 0.55f + 0.45f * (float) Math.sin(tt * (1.2f + (i % 5) * 0.35f) + ph);
+            p.setColor(Theme.alpha(0xFFFFFFFF, Math.max(0, Math.min(1, fade * tw))));
+            c.drawCircle(x, y, rad, p);
+        }
+    }
+
     private void header(Canvas c, float x, String cap, float v, boolean right) {
         Paint.Align al = right ? Paint.Align.RIGHT : Paint.Align.LEFT;
         tp.setTextAlign(al);
@@ -601,7 +639,7 @@ public class CarSceneView extends AnimView {
         p.setStyle(Paint.Style.FILL);
         float bh = t.lowBatt ? 12 : 40;
         p.setColor(Theme.panel2()); r.set(x, y + 4, x + 4, y + 44); c.drawRoundRect(r, 2, 2, p);
-        p.setColor(t.lowBatt ? Theme.RED : Theme.ACCENT); r.set(x, y + 44 - bh, x + 4, y + 44); c.drawRoundRect(r, 2, 2, p);
+        p.setColor(t.lowBatt ? Theme.RED : Theme.BATT); r.set(x, y + 44 - bh, x + 4, y + 44); c.drawRoundRect(r, 2, 2, p);
 
         float tx = x + 11;
         tp.setTextAlign(Paint.Align.LEFT);
@@ -610,7 +648,10 @@ public class CarSceneView extends AnimView {
         c.drawText(tt, tx, y + 13, tp);
 
         tp.setFakeBoldText(true); tp.setTextSize(25);
-        tp.setColor(low ? (blink ? Theme.RED : Theme.alpha(Theme.RED, 0.45f)) : Theme.text());
+        // số cũ (chưa nhận lại từ cảm biến trong 20 phút) vẽ mờ đi
+        boolean stale = !Float.isNaN(t.bar) && (t.lastUpdate == 0 || System.currentTimeMillis() - t.lastUpdate > 20 * 60000L);
+        int col = low ? (blink ? Theme.RED : Theme.alpha(Theme.RED, 0.45f)) : Theme.text();
+        tp.setColor(stale && !low ? Theme.alpha(col, 0.45f) : col);
         c.drawText(fmt(t.bar), tx, y + 38, tp);
         tp.setFakeBoldText(false); tp.setTextSize(11); tp.setColor(Theme.sub());
         c.drawText("bar", tx, y + 51, tp);

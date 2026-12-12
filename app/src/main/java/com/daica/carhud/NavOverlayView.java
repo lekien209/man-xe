@@ -47,7 +47,7 @@ public class NavOverlayView extends View {
             r.set(10, 10, W - 10, 82);
             card(c, r);
             r.set(18, 18, 74, 74);
-            p.setColor(Theme.ACCENT); c.drawRoundRect(r, 12, 12, p);
+            p.setColor(Theme.accent()); c.drawRoundRect(r, 12, 12, p);
             arrow(c, 46, 46);
             tp.setColor(Theme.text()); tp.setTextSize(20); tp.setFakeBoldText(true);
             c.drawText(TextUtils.ellipsize(instr, tp, W - 104, TextUtils.TruncateAt.END).toString(), 86, 42, tp);
@@ -57,7 +57,7 @@ public class NavOverlayView extends View {
             // thẻ ETA
             r.set(10, H - 76, W - 10, H - 10);
             card(c, r);
-            tp.setColor(Theme.ACCENT); tp.setTextSize(24); tp.setFakeBoldText(true);
+            tp.setColor(Theme.accent()); tp.setTextSize(24); tp.setFakeBoldText(true);
             c.drawText(etaMain, 24, H - 46, tp);
             tp.setFakeBoldText(false); tp.setTextSize(14); tp.setColor(Theme.sub());
             c.drawText(etaSub, 24, H - 22, tp);
@@ -72,8 +72,8 @@ public class NavOverlayView extends View {
             r.set(10, 10, W - 10, 58);
             card(c, r);
             bSearch.set(r);
-            if (pressed == bSearch) { p.setColor(Theme.alpha(Theme.ACCENT, 0.25f)); c.drawRoundRect(r, 14, 14, p); }
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.4f); p.setColor(Theme.ACCENT);
+            if (pressed == bSearch) { p.setColor(Theme.alpha(Theme.accent(), 0.25f)); c.drawRoundRect(r, 14, 14, p); }
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.4f); p.setColor(Theme.accent());
             c.drawCircle(34, 32, 8, p); c.drawLine(40, 38, 46, 44, p);
             p.setStyle(Paint.Style.FILL);
             tp.setColor(Theme.sub()); tp.setTextSize(16); tp.setFakeBoldText(false);
@@ -93,7 +93,7 @@ public class NavOverlayView extends View {
         if (!following) {
             bCenter.set(bx, by + 96, bx + 42, by + 138);
             roundBtn(c, bCenter);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.2f); p.setColor(Theme.ACCENT);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(2.2f); p.setColor(Theme.accent());
             c.drawCircle(bCenter.centerX(), bCenter.centerY(), 8, p);
             p.setStyle(Paint.Style.FILL);
             c.drawCircle(bCenter.centerX(), bCenter.centerY(), 3.5f, p);
@@ -126,13 +126,13 @@ public class NavOverlayView extends View {
         p.setStyle(Paint.Style.FILL);
         p.setColor(0x33000000); c.drawCircle(b.centerX(), b.centerY() + 2, 21, p);
         p.setColor(Theme.alpha(Theme.panel(), 0.96f)); c.drawCircle(b.centerX(), b.centerY(), 21, p);
-        if (pressed != null && pressed.equals(b)) { p.setColor(Theme.alpha(Theme.ACCENT, 0.35f)); c.drawCircle(b.centerX(), b.centerY(), 21, p); }
+        if (pressed != null && pressed.equals(b)) { p.setColor(Theme.alpha(Theme.accent(), 0.35f)); c.drawCircle(b.centerX(), b.centerY(), 21, p); }
     }
 
     /** Mũi tên rẽ trong ô 56x56 tâm (x,y), màu tối trên nền xanh. */
     private void arrow(Canvas c, float x, float y) {
         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(5); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND);
-        p.setColor(0xFF0E1116);
+        p.setColor(Theme.onAccent());
         String t = step == null ? "" : step.type, m = step == null ? "" : step.modifier;
         path.reset();
         if ("arrive".equals(t)) {

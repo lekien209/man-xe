@@ -62,7 +62,7 @@ public class TopBarView extends AnimView {
         p.setStyle(Paint.Style.FILL);
         p.setColor(Theme.panel());
         c.drawRoundRect(r, 12, 12, p);
-        p.setColor(on ? Theme.ACCENT : Theme.sub());
+        p.setColor(on ? Theme.BATT : Theme.sub());
         c.drawCircle(r.left + 12, cy, 4, p);
         tp.setColor(on ? Theme.text() : Theme.sub());
         c.drawText(label, r.left + 22, cy + 4.5f, tp);

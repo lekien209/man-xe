@@ -386,6 +386,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
                 gauge.setSpeed(0);
             }
             maybeWeather();
+            if (!tpms.connected && n % 6 == 0) tpms.connect(); // đầu thu cắm sẵn lúc khởi động có khi chưa nhận ngay
             if (++n % 12 == 0) saveState();
             h.postDelayed(this, 5000);
         }
@@ -531,7 +532,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
             p.setStrokeJoin(Paint.Join.ROUND);
             c.drawPath(arrow, p);
             p.setStyle(Paint.Style.FILL);
-            p.setColor(Theme.ACCENT);
+            p.setColor(Theme.ROUTE);
             c.drawPath(arrow, p);
             c.restore();
         }
@@ -1016,7 +1017,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         List<GeoPoint> pts = new ArrayList<>(r.lat.length);
         for (int i = 0; i < r.lat.length; i++) pts.add(new GeoPoint(r.lat[i], r.lon[i]));
         routeLine.setPoints(pts);
-        routeLine.getOutlinePaint().setColor(Theme.ACCENT);
+        routeLine.getOutlinePaint().setColor(Theme.ROUTE);
         routeLine.getOutlinePaint().setStrokeWidth(dp(6));
         routeLine.getOutlinePaint().setStrokeCap(Paint.Cap.ROUND);
         routeLine.getOutlinePaint().setStrokeJoin(Paint.Join.ROUND);
@@ -1164,7 +1165,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
             final int idx = i;
             View d = new View(this);
             boolean sel = prefs.getInt("car", 0) == i;
-            d.setBackground(oval(Theme.CAR_COLORS[i][0], sel ? Theme.ACCENT : 0x33FFFFFF, sel ? dp(3) : dp(1)));
+            d.setBackground(oval(Theme.CAR_COLORS[i][0], sel ? Theme.accent() : 0x33FFFFFF, sel ? dp(3) : dp(1)));
             d.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
                 prefs.edit().putInt("car", idx).apply(); Theme.setCar(idx); scene.invalidate(); buildSettings(); } });
             LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(dp(30), dp(30));
@@ -1188,7 +1189,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         th.setGravity(Gravity.CENTER_VERTICAL);
         th.addView(txt("Cảnh báo khi dưới", 16, Theme.text(), false), new LinearLayout.LayoutParams(0, -2, 1));
         th.addView(pill("−", false, new View.OnClickListener() { public void onClick(View v) { setThreshold(scene.threshold - 0.1f); } }), new LinearLayout.LayoutParams(dp(44), dp(40)));
-        TextView tv = txt(String.format(Locale.US, "%.1f bar", scene.threshold).replace('.', ','), 18, Theme.ACCENT, true);
+        TextView tv = txt(String.format(Locale.US, "%.1f bar", scene.threshold).replace('.', ','), 18, Theme.accent(), true);
         tv.setGravity(Gravity.CENTER);
         th.addView(tv, new LinearLayout.LayoutParams(dp(86), -2));
         th.addView(pill("+", false, new View.OnClickListener() { public void onClick(View v) { setThreshold(scene.threshold + 0.1f); } }), new LinearLayout.LayoutParams(dp(44), dp(40)));
@@ -1198,13 +1199,13 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         ti.setGravity(Gravity.CENTER_VERTICAL);
         ti.addView(txt("Áp suất lý tưởng", 16, Theme.text(), false), new LinearLayout.LayoutParams(0, -2, 1));
         ti.addView(pill("−", false, new View.OnClickListener() { public void onClick(View v) { setIdeal(scene.ideal - 0.1f); } }), new LinearLayout.LayoutParams(dp(44), dp(40)));
-        TextView tiv = txt(String.format(Locale.US, "%.1f bar", scene.ideal).replace('.', ','), 18, Theme.ACCENT, true);
+        TextView tiv = txt(String.format(Locale.US, "%.1f bar", scene.ideal).replace('.', ','), 18, Theme.accent(), true);
         tiv.setGravity(Gravity.CENTER);
         ti.addView(tiv, new LinearLayout.LayoutParams(dp(86), -2));
         ti.addView(pill("+", false, new View.OnClickListener() { public void onClick(View v) { setIdeal(scene.ideal + 0.1f); } }), new LinearLayout.LayoutParams(dp(44), dp(40)));
         c2.addView(ti);
         space(c2, 10);
-        TextView st = txt(tpms.connected ? "● Đầu thu đã kết nối" : "● Chưa thấy đầu thu", 14, tpms.connected ? Theme.ACCENT : Theme.RED, false);
+        TextView st = txt(tpms.connected ? "● Đầu thu đã kết nối" : "● Chưa thấy đầu thu", 14, tpms.connected ? Theme.BATT : Theme.RED, false);
         c2.addView(st);
         space(c2, 10);
         c2.addView(wide("Ghép cảm biến / đổi vị trí lốp", true, new View.OnClickListener() { public void onClick(View v) { settingsDlg.dismiss(); showPairing(); } }));
@@ -1223,6 +1224,9 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
             settingsDlg.dismiss(); btSourceDone = false; switchBtSource(true); } }));
         space(c3, 8);
         c3.addView(wide("Chọn màn hình nhạc khác", false, new View.OnClickListener() { public void onClick(View v) { settingsDlg.dismiss(); pickBtScreen(); } }));
+        space(c3, 8);
+        c3.addView(wide("Nhật ký nhạc (gửi em để dò lỗi)", false, new View.OnClickListener() { public void onClick(View v) {
+            settingsDlg.dismiss(); showText("Nhật ký nhạc", mc.logText()); } }));
         space(c3, 8);
         boolean perm = MusicController.hasPermission(this);
         c3.addView(wide(perm ? "✓ Đã cho phép đọc tên bài" : "⚠ Cho phép đọc tên bài hát", false, new View.OnClickListener() { public void onClick(View v) {
@@ -1294,7 +1298,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         int[] temp = {41, 43, 43, 39};
         for (int i = 0; i < 4; i++) {
             CarSceneView.Tire t = scene.tires[i];
-            t.bar = bar[i]; t.temp = temp[i]; t.lowBatt = false; t.noSignal = false; t.leak = false;
+            t.bar = bar[i]; t.temp = temp[i]; t.lastUpdate = System.currentTimeMillis(); t.lowBatt = false; t.noSignal = false; t.leak = false;
         }
         scene.invalidate();
     }
@@ -1367,18 +1371,18 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
     }
 
     private TextView pill(String s, boolean on, View.OnClickListener cl) {
-        TextView t = txt(s, 16, on ? 0xFF0E1116 : Theme.text(), on);
+        TextView t = txt(s, 16, on ? Theme.onAccent() : Theme.text(), on);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(round(on ? Theme.ACCENT : Theme.panel(), 10, on ? 0 : Theme.alpha(Theme.sub(), 0.35f)));
+        t.setBackground(round(on ? Theme.accent() : Theme.panel(), 10, on ? 0 : Theme.alpha(Theme.sub(), 0.35f)));
         t.setOnClickListener(cl);
         return t;
     }
 
     private TextView wide(String s, boolean primary, View.OnClickListener cl) {
-        TextView t = txt(s, 15, primary ? 0xFF0E1116 : Theme.text(), primary);
+        TextView t = txt(s, 15, primary ? Theme.onAccent() : Theme.text(), primary);
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(10), dp(11), dp(10), dp(11));
-        t.setBackground(round(primary ? Theme.ACCENT : Theme.panel(), 10, primary ? 0 : Theme.alpha(Theme.sub(), 0.35f)));
+        t.setBackground(round(primary ? Theme.accent() : Theme.panel(), 10, primary ? 0 : Theme.alpha(Theme.sub(), 0.35f)));
         t.setOnClickListener(cl);
         return t;
     }
@@ -1389,10 +1393,10 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         l.setPadding(dp(3), dp(3), dp(3), dp(3));
         for (int i = 0; i < opts.length; i++) {
             final int idx = i;
-            TextView t = txt(opts[i], 15, i == sel ? 0xFF0E1116 : Theme.text(), i == sel);
+            TextView t = txt(opts[i], 15, i == sel ? Theme.onAccent() : Theme.text(), i == sel);
             t.setGravity(Gravity.CENTER);
             t.setPadding(0, dp(9), 0, dp(9));
-            if (i == sel) t.setBackground(round(Theme.ACCENT, 8, 0));
+            if (i == sel) t.setBackground(round(Theme.accent(), 8, 0));
             t.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { cb.on(idx); } });
             l.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
         }
