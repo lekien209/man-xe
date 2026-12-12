@@ -424,12 +424,12 @@ public class CarSceneView extends AnimView {
         c.save();
         c.translate(0, 6);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(Theme.day ? 0x14000000 : 0x73000000); r.set(36, 280, 284, 306); c.drawOval(r, p);
+        p.setColor(Theme.day ? 0x14000000 : 0x73000000); r.set(14, 246, 242, 270); c.drawOval(r, p);
         if (carImg != null) {
-            float bw = 300, bh = 170;
+            float bw = 214, bh = 130, cb = 256;
             float k = Math.min(bw / carImg.getWidth(), bh / carImg.getHeight());
             float w = carImg.getWidth() * k, h = carImg.getHeight() * k;
-            carDst.set(W / 2 - w / 2, 296 - h, W / 2 + w / 2, 296);
+            carDst.set(18, cb - h, 18 + w, cb);
             bp.setAlpha(255);
             c.drawBitmap(carImg, null, carDst, bp);
             if (wheelImg != null) {
@@ -449,31 +449,32 @@ public class CarSceneView extends AnimView {
             if (isLow(0) || isLow(1) || isLow(2)) {
                 p.setColor(blink ? 0x80FF4D57 : 0x33FF4D57);
                 // vị trí bánh theo ảnh: trước trái (gần) ~60% ngang, sau trái (gần) ~96%, trước phải (xa) ~10%
-                if (isLow(0)) { r.set(carDst.left + w * 0.50f, 296 - h * 0.42f, carDst.left + w * 0.72f, 302); c.drawOval(r, p); }
-                if (isLow(2)) { r.set(carDst.left + w * 0.87f, 296 - h * 0.36f, carDst.left + w * 1.0f, 300); c.drawOval(r, p); }
-                if (isLow(1)) { r.set(carDst.left + w * 0.02f, 296 - h * 0.18f, carDst.left + w * 0.19f, 299); c.drawOval(r, p); }
+                if (isLow(0)) { r.set(carDst.left + w * 0.50f, cb - h * 0.42f, carDst.left + w * 0.72f, cb + 6); c.drawOval(r, p); }
+                if (isLow(2)) { r.set(carDst.left + w * 0.87f, cb - h * 0.36f, carDst.left + w * 1.0f, cb + 4); c.drawOval(r, p); }
+                if (isLow(1)) { r.set(carDst.left + w * 0.02f, cb - h * 0.18f, carDst.left + w * 0.19f, cb + 3); c.drawOval(r, p); }
             }
         } else {
             drawVectorCar3q(c, blink);
         }
         c.restore();
 
-        // số từng lốp: TT dưới-trái, TP trên-trái, ST dưới-phải, SP trên-giữa
-        tireLabel(c, 0, 10, 322, blink);
-        tireLabel(c, 1, 10, 90, blink);
-        tireLabel(c, 2, 192, 322, blink);
-        tireLabel(c, 3, 192, 90, blink);
+        // số từng lốp đặt sát bánh, như màn xe đời mới:
+        // trước-phải (xa) góc trên-trái, sau-phải (xa) phía trên nóc, trước-trái (gần) dưới đầu xe, sau-trái (gần) bên phải bánh sau
+        tireLabel(c, 1, 8, 134, blink);
+        tireLabel(c, 3, 128, 78, blink);
+        tireLabel(c, 0, 128, 276, blink);
+        tireLabel(c, 2, 238, 206, blink);
 
         String banner = null;
         for (int i = 0; i < 4 && banner == null; i++)
             if (isLow(i)) banner = TIRE_NAMES[i] + (tires[i].leak ? " xì hơi" : " non hơi");
         if (banner != null) {
-            r.set(30, 58, 290, 86);
+            r.set(30, 356, 290, 384);
             p.setColor(0xFF3A1216); c.drawRoundRect(r, 16, 16, p);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(1.5f); p.setColor(Theme.RED); c.drawRoundRect(r, 16, 16, p);
             p.setStyle(Paint.Style.FILL);
             tp.setColor(0xFFFFD3D6); tp.setTextSize(16); tp.setFakeBoldText(true); tp.setTextAlign(Paint.Align.CENTER);
-            c.drawText("! " + banner, W / 2, 77, tp);
+            c.drawText("! " + banner, W / 2, 375, tp);
             tp.setFakeBoldText(false); tp.setTextAlign(Paint.Align.LEFT);
         }
         c.restore();
@@ -557,41 +558,26 @@ public class CarSceneView extends AnimView {
         p.setColor(0xFF3A4250); r.set(cx - rx * 0.25f, cy - ry * 0.27f, cx + rx * 0.25f, cy + ry * 0.27f); c.drawOval(r, p);
     }
 
-    /** Một ô thông số lốp: hình xe nhìn từ trên (bánh đang xem sáng lên), thanh pin, nhiệt độ, áp suất. Rộng ~112, cao ~46. */
+    /** Một ô thông số lốp gọn (rộng ~76, cao ~58): thanh pin dọc bên trái, nhiệt độ, áp suất lớn, chữ bar bên dưới. */
     private void tireLabel(Canvas c, int i, float x, float y, boolean blink) {
         Tire t = tires[i];
         boolean low = isLow(i);
-        int hi = low ? (blink ? Theme.RED : Theme.alpha(Theme.RED, 0.45f)) : Theme.ACCENT;
-
-        // hình xe nhìn từ trên, đầu xe hướng lên; i: 0 trước-trái, 1 trước-phải, 2 sau-trái, 3 sau-phải
         p.setStyle(Paint.Style.FILL);
-        p.setColor(Theme.alpha(Theme.sub(), 0.4f)); r.set(x + 5, y + 2, x + 18, y + 44); c.drawRoundRect(r, 5, 5, p);
-        p.setColor(Theme.alpha(Theme.sub(), 0.25f)); r.set(x + 7.5f, y + 12, x + 15.5f, y + 22); c.drawRoundRect(r, 2, 2, p); // kính lái
-        for (int k = 0; k < 4; k++) {
-            boolean right = (k & 1) == 1, rear = k >= 2;
-            float wx = right ? x + 17.5f : x, wy = rear ? y + 28 : y + 6;
-            p.setColor(k == i ? hi : Theme.alpha(Theme.sub(), 0.75f));
-            r.set(wx, wy, wx + 5.5f, wy + 12); c.drawRoundRect(r, 2, 2, p);
-        }
+        float bh = t.lowBatt ? 12 : 40;
+        p.setColor(Theme.panel2()); r.set(x, y + 4, x + 4, y + 44); c.drawRoundRect(r, 2, 2, p);
+        p.setColor(t.lowBatt ? Theme.RED : Theme.ACCENT); r.set(x, y + 44 - bh, x + 4, y + 44); c.drawRoundRect(r, 2, 2, p);
 
-        // thanh pin dọc: đầy = ổn, ngắn + đỏ = pin yếu
-        float bh = t.lowBatt ? 10 : 30;
-        p.setColor(Theme.panel2()); r.set(x + 29, y + 6, x + 33, y + 36); c.drawRoundRect(r, 2, 2, p);
-        p.setColor(t.lowBatt ? Theme.RED : Theme.ACCENT); r.set(x + 29, y + 36 - bh, x + 33, y + 36); c.drawRoundRect(r, 2, 2, p);
-
-        float tx = x + 41;
+        float tx = x + 11;
         tp.setTextAlign(Paint.Align.LEFT);
-        tp.setFakeBoldText(false); tp.setTextSize(14); tp.setColor(Theme.sub());
-        String tt = t.noSignal ? "mất sóng" : (t.temp == Integer.MIN_VALUE ? "--°C" : t.temp + "°C");
-        c.drawText(tt, tx, y + 14, tp);
-
-        tp.setFakeBoldText(true); tp.setTextSize(26);
-        tp.setColor(low ? (blink ? Theme.RED : Theme.alpha(Theme.RED, 0.45f)) : Theme.text());
-        String v = fmt(t.bar);
-        c.drawText(v, tx, y + 42, tp);
-        float vw = tp.measureText(v);
         tp.setFakeBoldText(false); tp.setTextSize(13); tp.setColor(Theme.sub());
-        c.drawText("bar", tx + 3 + vw, y + 42, tp);
+        String tt = t.noSignal ? "mất sóng" : (t.temp == Integer.MIN_VALUE ? "--°C" : t.temp + "°C");
+        c.drawText(tt, tx, y + 13, tp);
+
+        tp.setFakeBoldText(true); tp.setTextSize(25);
+        tp.setColor(low ? (blink ? Theme.RED : Theme.alpha(Theme.RED, 0.45f)) : Theme.text());
+        c.drawText(fmt(t.bar), tx, y + 38, tp);
+        tp.setFakeBoldText(false); tp.setTextSize(11); tp.setColor(Theme.sub());
+        c.drawText("bar", tx, y + 51, tp);
     }
 
     public boolean anyLow() {
