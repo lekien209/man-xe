@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.LightingColorFilter;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -58,6 +59,7 @@ public class CarSceneView extends AnimView {
     private boolean carImgTried = false;
     private final RectF carDst = new RectF();
     private final Paint gp = new Paint(Paint.ANTI_ALIAS_FLAG); // vệt sáng đèn ban đêm
+    private static final LightingColorFilter NIGHT_DIM = new LightingColorFilter(0xFF7C8090, 0); // ban đêm xe tối đi cho đèn nổi
     // bánh xe quay: ảnh đĩa bánh (đã "trải phẳng" từ ảnh xe) vẽ lại lên đúng elip bánh trong ảnh
     private Bitmap wheelImg;
     private static final float WR = 96;
@@ -437,6 +439,7 @@ public class CarSceneView extends AnimView {
             r.set(carDst.left - 6, cb - 12, carDst.right + 6, cb + 12); c.drawOval(r, p);
             if (!Theme.day) groundLight(c, carDst.left + w * 0.22f, cb + 4, w * 0.5f, 18);
             bp.setAlpha(255);
+            bp.setColorFilter(Theme.day ? null : NIGHT_DIM);
             c.drawBitmap(carImg, null, carDst, bp);
             if (wheelImg != null) {
                 long tn = SystemClock.uptimeMillis();
@@ -452,13 +455,14 @@ public class CarSceneView extends AnimView {
                 spinWheel(c, WHEEL_REAR);
                 c.restore();
             }
+            bp.setColorFilter(null);
             if (!Theme.day) {
                 // ban đêm: đèn pha, đèn sương mù sáng lên (vị trí theo ảnh car_i10.png)
                 float L = carDst.left, T = carDst.top;
-                glow(c, L + w * 0.465f, T + h * 0.423f, w * 0.13f, 235);
-                glow(c, L + w * 0.062f, T + h * 0.44f, w * 0.085f, 200);
-                glow(c, L + w * 0.465f, T + h * 0.75f, w * 0.05f, 170);
-                glow(c, L + w * 0.02f, T + h * 0.722f, w * 0.04f, 150);
+                glow(c, L + w * 0.447f, T + h * 0.47f, w * 0.12f, 255);
+                glow(c, L + w * 0.068f, T + h * 0.47f, w * 0.08f, 235);
+                glow(c, L + w * 0.465f, T + h * 0.80f, w * 0.05f, 210);
+                glow(c, L + w * 0.015f, T + h * 0.77f, w * 0.04f, 190);
             }
             if (isLow(0) || isLow(1) || isLow(2)) {
                 p.setColor(blink ? 0x80FF4D57 : 0x33FF4D57);
@@ -509,7 +513,7 @@ public class CarSceneView extends AnimView {
         c.save();
         c.scale(1f, ry / rx, x, y);
         gp.setShader(new RadialGradient(x, y, rx,
-                new int[]{0x66FFE9B8, 0x26FFE2A8, 0x00FFE2A8}, new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+                new int[]{0x80FFE9B8, 0x33FFE2A8, 0x00FFE2A8}, new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(x, y, rx, gp);
         c.restore();
     }
