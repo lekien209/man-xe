@@ -39,6 +39,9 @@ public class EngineView extends AnimView {
     private float speedKmh = 0;
     private double cyc = 0; // góc chu trình 0..4π (2 vòng trục khuỷu = 1 chu trình 4 kỳ)
     private long last = 0;
+    // 60 hình/giây; nếu màn không kịp (khung trung bình > 22 ms) thì tự lùi về 30
+    private long frameMs = 16;
+    private float avgDt = 16;
     private static final double[] FIRE = {0, 3 * Math.PI, Math.PI, 2 * Math.PI}; // xi-lanh 1,2,3,4 nổ ở góc này
 
     public EngineView(Context c, AttributeSet a) { super(c, a); }
@@ -83,6 +86,10 @@ public class EngineView extends AnimView {
         long now = SystemClock.uptimeMillis();
         float dt = last == 0 ? 0 : Math.min(0.1f, (now - last) / 1000f);
         last = now;
+        if (dt > 0) {
+            avgDt = avgDt * 0.95f + dt * 1000f * 0.05f;
+            if (frameMs == 16 && avgDt > 22) frameMs = 33;
+        }
         // quay chậm cho mắt theo kịp: ~0,5 vòng/giây khi nổ máy đứng yên, nhanh dần theo tốc độ
         float rps = Math.min(2.2f, 0.5f + speedKmh / 50f);
         cyc = (cyc + dt * rps * 2 * Math.PI) % (4 * Math.PI);
@@ -153,6 +160,8 @@ public class EngineView extends AnimView {
             c.drawText(String.valueOf(i + 1), x + 9, y + 4, tp);
         }
         c.restore();
-        next(33);
+        // riêng ô động cơ bám nhịp màn hình (60 hình/giây), các ô khác vẫn theo nhịp chung 30
+        if (frameMs == 16 && AnimView.running && getVisibility() == VISIBLE) postInvalidateOnAnimation();
+        else next(33);
     }
 }
