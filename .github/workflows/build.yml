@@ -29,6 +29,12 @@ jobs:
               | awk -v d=$D -v h=$host '/BEGIN CERTIFICATE/{n++; on=1; f=d"/"h"-"n".pem"} on && n>1{print >> f} /END CERTIFICATE/{on=0}' || true
           done
           rm -f $D/*-1.pem; ls -l $D
+      - name: Chu ky co dinh (de cap nhat ngay tren man xe cai de duoc)
+        env:
+          KS: ${{ secrets.MANXE_DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$KS" ]; then echo "::error::Thieu secret MANXE_DEBUG_KEYSTORE, ban moi se khac chu ky va man xe khong cai de duoc"; exit 1; fi
+          mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore
       - name: Build
         run: gradle assembleDebug --no-daemon
       - name: Dat ten file
