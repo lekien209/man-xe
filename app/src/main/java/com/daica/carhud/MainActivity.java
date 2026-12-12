@@ -128,6 +128,8 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
 
         Theme.setCar(prefs.getInt("car", 0));
         themeMode = prefs.getInt("theme", 0);
+        int demoTheme = getIntent().getIntExtra("demoTheme", -1); // chỉ dùng khi chụp ảnh thử (2 = đêm)
+        if (demoTheme >= 0) themeMode = demoTheme;
         mapStyle = prefs.getInt("mapStyle", 0);
         lat = Double.longBitsToDouble(prefs.getLong("lat", Double.doubleToLongBits(Double.NaN)));
         lon = Double.longBitsToDouble(prefs.getLong("lon", Double.doubleToLongBits(Double.NaN)));
@@ -216,6 +218,7 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         scene.ideal = prefs.getFloat("ideal", 2.4f);
         scene.style = prefs.getInt("centerStyle", 0);
         // chạm vào ô giữa để đổi giữa bảng áp suất lốp và cảnh đường chạy
+        if (android.os.Build.VERSION.SDK_INT >= 26) scene.setDefaultFocusHighlightEnabled(false);
         scene.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 scene.style = scene.style == 0 ? 1 : 0;

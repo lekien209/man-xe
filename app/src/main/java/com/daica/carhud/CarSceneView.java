@@ -7,7 +7,9 @@ import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.util.AttributeSet;
@@ -55,6 +57,7 @@ public class CarSceneView extends AnimView {
     private Bitmap carImg;
     private boolean carImgTried = false;
     private final RectF carDst = new RectF();
+    private final Paint gp = new Paint(Paint.ANTI_ALIAS_FLAG); // vệt sáng đèn ban đêm
     // bánh xe quay: ảnh đĩa bánh (đã "trải phẳng" từ ảnh xe) vẽ lại lên đúng elip bánh trong ảnh
     private Bitmap wheelImg;
     private static final float WR = 96;
@@ -424,12 +427,15 @@ public class CarSceneView extends AnimView {
         c.save();
         c.translate(0, 6);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(Theme.day ? 0x14000000 : 0x73000000); r.set(14, 262, 246, 288); c.drawOval(r, p);
         if (carImg != null) {
-            float bw = 222, bh = 130, cb = 272;
+            float bw = 210, bh = 130, cb = 268;
             float k = Math.min(bw / carImg.getWidth(), bh / carImg.getHeight());
             float w = carImg.getWidth() * k, h = carImg.getHeight() * k;
-            carDst.set(16, cb - h, 16 + w, cb);
+            carDst.set(W / 2 - w / 2, cb - h, W / 2 + w / 2, cb); // xe nằm giữa khung
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(Theme.day ? 0x14000000 : 0x73000000);
+            r.set(carDst.left - 6, cb - 12, carDst.right + 6, cb + 12); c.drawOval(r, p);
+            if (!Theme.day) groundLight(c, carDst.left + w * 0.22f, cb + 4, w * 0.5f, 18);
             bp.setAlpha(255);
             c.drawBitmap(carImg, null, carDst, bp);
             if (wheelImg != null) {
@@ -446,6 +452,14 @@ public class CarSceneView extends AnimView {
                 spinWheel(c, WHEEL_REAR);
                 c.restore();
             }
+            if (!Theme.day) {
+                // ban đêm: đèn pha, đèn sương mù sáng lên (vị trí theo ảnh car_i10.png)
+                float L = carDst.left, T = carDst.top;
+                glow(c, L + w * 0.465f, T + h * 0.423f, w * 0.13f, 235);
+                glow(c, L + w * 0.062f, T + h * 0.44f, w * 0.085f, 200);
+                glow(c, L + w * 0.465f, T + h * 0.75f, w * 0.05f, 170);
+                glow(c, L + w * 0.02f, T + h * 0.722f, w * 0.04f, 150);
+            }
             if (isLow(0) || isLow(1) || isLow(2)) {
                 p.setColor(blink ? 0x80FF4D57 : 0x33FF4D57);
                 // vị trí bánh theo ảnh: trước trái (gần) ~60% ngang, sau trái (gần) ~96%, trước phải (xa) ~10%
@@ -459,11 +473,11 @@ public class CarSceneView extends AnimView {
         c.restore();
 
         // số từng lốp đặt sát bánh, như màn xe đời mới:
-        // trước-phải (xa) góc trên-trái, sau-phải (xa) phía trên nóc, trước-trái (gần) dưới đầu xe, sau-trái (gần) bên phải bánh sau
-        tireLabel(c, 1, 8, 152, blink);
-        tireLabel(c, 3, 128, 94, blink);
-        tireLabel(c, 0, 128, 296, blink);
-        tireLabel(c, 2, 240, 226, blink);
+        // trước-phải (xa) góc trên-trái, sau-phải (xa) phía trên nóc, trước-trái (gần) dưới bánh trước, sau-trái (gần) dưới-phải bánh sau
+        tireLabel(c, 1, 8, 140, blink);
+        tireLabel(c, 3, 140, 96, blink);
+        tireLabel(c, 0, 150, 282, blink);
+        tireLabel(c, 2, 244, 272, blink);
 
         String banner = null;
         for (int i = 0; i < 4 && banner == null; i++)
@@ -480,6 +494,24 @@ public class CarSceneView extends AnimView {
         c.restore();
         if (speedKmh > 1 && wheelImg != null) next(33); // xe chạy: bánh quay
         else if (anyLow()) next(500); // chỉ nhấp nháy khi có lốp non; bình thường đứng yên
+    }
+
+    /** Quầng sáng tròn màu vàng ấm, đậm ở tâm, mờ dần ra ngoài. */
+    private void glow(Canvas c, float x, float y, float rad, int a) {
+        gp.setShader(new RadialGradient(x, y, rad,
+                new int[]{(a << 24) | 0xFFF8E6, ((a * 2 / 5) << 24) | 0xFFE6B4, 0x00FFE6B4},
+                new float[]{0f, 0.3f, 1f}, Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, rad, gp);
+    }
+
+    /** Vệt đèn chiếu xuống mặt đường phía trước xe (hình elip dẹt). */
+    private void groundLight(Canvas c, float x, float y, float rx, float ry) {
+        c.save();
+        c.scale(1f, ry / rx, x, y);
+        gp.setShader(new RadialGradient(x, y, rx,
+                new int[]{0x66FFE9B8, 0x26FFE2A8, 0x00FFE2A8}, new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+        c.drawCircle(x, y, rx, gp);
+        c.restore();
     }
 
     private void loadCarImg() {

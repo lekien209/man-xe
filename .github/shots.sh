@@ -28,5 +28,9 @@ for n in 1 2; do
   sleep 14
   adb exec-out screencap -p > /tmp/shots/4_tpms_demo$n.png
 done
+adb shell am force-stop com.daica.carhud
+adb shell am start -n com.daica.carhud/.MainActivity --ei demoTpms 1 --ei demoTheme 2
+sleep 14
+adb exec-out screencap -p > /tmp/shots/5_dem.png
 adb logcat -d | grep -iE "carhud|AndroidRuntime|WindowManager.*BadToken" | tail -60 > /tmp/shots/log.txt || true
 true
