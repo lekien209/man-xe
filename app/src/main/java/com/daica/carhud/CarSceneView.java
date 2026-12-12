@@ -424,12 +424,12 @@ public class CarSceneView extends AnimView {
         c.save();
         c.translate(0, 6);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(Theme.day ? 0x14000000 : 0x73000000); r.set(14, 246, 242, 270); c.drawOval(r, p);
+        p.setColor(Theme.day ? 0x14000000 : 0x73000000); r.set(14, 262, 246, 288); c.drawOval(r, p);
         if (carImg != null) {
-            float bw = 214, bh = 130, cb = 256;
+            float bw = 222, bh = 130, cb = 272;
             float k = Math.min(bw / carImg.getWidth(), bh / carImg.getHeight());
             float w = carImg.getWidth() * k, h = carImg.getHeight() * k;
-            carDst.set(18, cb - h, 18 + w, cb);
+            carDst.set(16, cb - h, 16 + w, cb);
             bp.setAlpha(255);
             c.drawBitmap(carImg, null, carDst, bp);
             if (wheelImg != null) {
@@ -460,10 +460,10 @@ public class CarSceneView extends AnimView {
 
         // số từng lốp đặt sát bánh, như màn xe đời mới:
         // trước-phải (xa) góc trên-trái, sau-phải (xa) phía trên nóc, trước-trái (gần) dưới đầu xe, sau-trái (gần) bên phải bánh sau
-        tireLabel(c, 1, 8, 134, blink);
-        tireLabel(c, 3, 128, 78, blink);
-        tireLabel(c, 0, 128, 276, blink);
-        tireLabel(c, 2, 238, 206, blink);
+        tireLabel(c, 1, 8, 152, blink);
+        tireLabel(c, 3, 128, 94, blink);
+        tireLabel(c, 0, 128, 296, blink);
+        tireLabel(c, 2, 240, 226, blink);
 
         String banner = null;
         for (int i = 0; i < 4 && banner == null; i++)
