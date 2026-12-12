@@ -424,12 +424,12 @@ public class CarSceneView extends AnimView {
         c.save();
         c.translate(0, 6);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(Theme.day ? 0x22000000 : 0x73000000); r.set(46, 286, 290, 316); c.drawOval(r, p);
+        p.setColor(Theme.day ? 0x14000000 : 0x73000000); r.set(36, 280, 284, 306); c.drawOval(r, p);
         if (carImg != null) {
-            float bw = 264, bh = 150;
+            float bw = 300, bh = 170;
             float k = Math.min(bw / carImg.getWidth(), bh / carImg.getHeight());
             float w = carImg.getWidth() * k, h = carImg.getHeight() * k;
-            carDst.set(W / 2 - w / 2, 300 - h, W / 2 + w / 2, 300);
+            carDst.set(W / 2 - w / 2, 296 - h, W / 2 + w / 2, 296);
             bp.setAlpha(255);
             c.drawBitmap(carImg, null, carDst, bp);
             if (wheelImg != null) {
@@ -449,9 +449,9 @@ public class CarSceneView extends AnimView {
             if (isLow(0) || isLow(1) || isLow(2)) {
                 p.setColor(blink ? 0x80FF4D57 : 0x33FF4D57);
                 // vị trí bánh theo ảnh: trước trái (gần) ~60% ngang, sau trái (gần) ~96%, trước phải (xa) ~10%
-                if (isLow(0)) { r.set(carDst.left + w * 0.50f, 300 - h * 0.42f, carDst.left + w * 0.72f, 306); c.drawOval(r, p); }
-                if (isLow(2)) { r.set(carDst.left + w * 0.87f, 300 - h * 0.36f, carDst.left + w * 1.0f, 304); c.drawOval(r, p); }
-                if (isLow(1)) { r.set(carDst.left + w * 0.02f, 300 - h * 0.18f, carDst.left + w * 0.19f, 303); c.drawOval(r, p); }
+                if (isLow(0)) { r.set(carDst.left + w * 0.50f, 296 - h * 0.42f, carDst.left + w * 0.72f, 302); c.drawOval(r, p); }
+                if (isLow(2)) { r.set(carDst.left + w * 0.87f, 296 - h * 0.36f, carDst.left + w * 1.0f, 300); c.drawOval(r, p); }
+                if (isLow(1)) { r.set(carDst.left + w * 0.02f, 296 - h * 0.18f, carDst.left + w * 0.19f, 299); c.drawOval(r, p); }
             }
         } else {
             drawVectorCar3q(c, blink);
@@ -459,10 +459,10 @@ public class CarSceneView extends AnimView {
         c.restore();
 
         // số từng lốp: TT dưới-trái, TP trên-trái, ST dưới-phải, SP trên-giữa
-        tireLabel(c, 0, 78, 318, blink);
-        tireLabel(c, 1, 12, 112, blink);
-        tireLabel(c, 2, 210, 306, blink);
-        tireLabel(c, 3, 176, 92, blink);
+        tireLabel(c, 0, 60, 322, blink);
+        tireLabel(c, 1, 12, 102, blink);
+        tireLabel(c, 2, 206, 322, blink);
+        tireLabel(c, 3, 176, 98, blink);
 
         String banner = null;
         for (int i = 0; i < 4 && banner == null; i++)
