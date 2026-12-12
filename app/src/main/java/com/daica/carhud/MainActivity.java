@@ -211,6 +211,16 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         root.add(music, 694, 322, 1012, 588, 16);
 
         scene.threshold = prefs.getFloat("threshold", 2.0f);
+        scene.ideal = prefs.getFloat("ideal", 2.4f);
+        scene.style = prefs.getInt("centerStyle", 0);
+        // chạm vào ô giữa để đổi giữa bảng áp suất lốp và cảnh đường chạy
+        scene.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                scene.style = scene.style == 0 ? 1 : 0;
+                prefs.edit().putInt("centerStyle", scene.style).apply();
+                scene.invalidate();
+            }
+        });
 
         top.actions = new TopBarView.Actions() {
             public void onSettings() { showSettings(); }
@@ -1167,6 +1177,16 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
         th.addView(tv, new LinearLayout.LayoutParams(dp(86), -2));
         th.addView(pill("+", false, new View.OnClickListener() { public void onClick(View v) { setThreshold(scene.threshold + 0.1f); } }), new LinearLayout.LayoutParams(dp(44), dp(40)));
         c2.addView(th);
+        space(c2, 8);
+        LinearLayout ti = new LinearLayout(this);
+        ti.setGravity(Gravity.CENTER_VERTICAL);
+        ti.addView(txt("Áp suất lý tưởng", 16, Theme.text(), false), new LinearLayout.LayoutParams(0, -2, 1));
+        ti.addView(pill("−", false, new View.OnClickListener() { public void onClick(View v) { setIdeal(scene.ideal - 0.1f); } }), new LinearLayout.LayoutParams(dp(44), dp(40)));
+        TextView tiv = txt(String.format(Locale.US, "%.1f bar", scene.ideal).replace('.', ','), 18, Theme.ACCENT, true);
+        tiv.setGravity(Gravity.CENTER);
+        ti.addView(tiv, new LinearLayout.LayoutParams(dp(86), -2));
+        ti.addView(pill("+", false, new View.OnClickListener() { public void onClick(View v) { setIdeal(scene.ideal + 0.1f); } }), new LinearLayout.LayoutParams(dp(44), dp(40)));
+        c2.addView(ti);
         space(c2, 10);
         TextView st = txt(tpms.connected ? "● Đầu thu đã kết nối" : "● Chưa thấy đầu thu", 14, tpms.connected ? Theme.ACCENT : Theme.RED, false);
         c2.addView(st);
@@ -1250,6 +1270,14 @@ public class MainActivity extends Activity implements LocationListener, TpmsMana
 
     private void msg(final AlertDialog d, final String s) {
         h.post(new Runnable() { public void run() { if (d.isShowing()) d.setMessage(s); } });
+    }
+
+    private void setIdeal(float v) {
+        v = Math.round(Math.max(1.6f, Math.min(3.4f, v)) * 10) / 10f;
+        scene.ideal = v;
+        prefs.edit().putFloat("ideal", v).apply();
+        scene.invalidate();
+        buildSettings();
     }
 
     private void setThreshold(float v) {
