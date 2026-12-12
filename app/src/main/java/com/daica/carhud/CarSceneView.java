@@ -57,13 +57,13 @@ public class CarSceneView extends AnimView {
     private final RectF carDst = new RectF();
     // bánh xe quay: ảnh đĩa bánh (đã "trải phẳng" từ ảnh xe) vẽ lại lên đúng elip bánh trong ảnh
     private Bitmap wheelImg;
-    private static final float WR = 64;
+    private static final float WR = 96;
     private final Matrix wm = new Matrix();
     private float wheelAng = 0;
     private long wheelLast = 0;
     // tâm + hai nửa đường kính liên hợp (toạ độ ảnh car_i10.png): {cx, cy, ex.x, ex.y, ey.x, ey.y}
-    private static final float[] WHEEL_FRONT = {381.9f, 260.4f, 34.45f, -10.51f, 3.5f, 49.05f};
-    private static final float[] WHEEL_REAR = {615.5f, 244.1f, 15.18f, -2.34f, 2.04f, 36.79f};
+    private static final float[] WHEEL_FRONT = {383.0f, 263.0f, 33.03f, 5.43f, 2.72f, 48.08f};
+    private static final float[] WHEEL_REAR = {612.3f, 248.8f, 13.75f, 3.26f, 2.72f, 38.3f};
 
     private long lastFrame = 0;
     private float worldT = 0; // thời gian "đường chạy", tăng theo tốc độ
